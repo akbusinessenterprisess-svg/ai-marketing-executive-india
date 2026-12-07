@@ -12,27 +12,45 @@
       "$businessId": {
         ".read": "auth != null && (data.child('ownerUid').val() === auth.uid || root.child('businessMembers').child($businessId).child(auth.uid).child('status').val() === 'active')",
         ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.child('ownerUid').val() === auth.uid && newData.child('ownerUid').val() === auth.uid))",
-        ".validate": "newData.hasChildren(['name', 'ownerUid', 'createdAt']) && newData.child('ownerUid').isString() && newData.child('name').isString()"
+        ".validate": "newData.hasChildren(['name', 'ownerUid', 'createdAt']) && newData.child('name').isString() && newData.child('name').val().length <= 80 && newData.child('ownerUid').isString() && newData.child('createdAt').isNumber()"
       }
     },
     "businessMembers": {
       "$businessId": {
         "$uid": {
           ".read": "auth != null && (auth.uid === $uid || root.child('businesses').child($businessId).child('ownerUid').val() === auth.uid)",
-          ".write": "auth != null && auth.uid === $uid && $uid === root.child('businesses').child($businessId).child('ownerUid').val() && !data.exists() && newData.child('role').val() === 'owner' && newData.child('status').val() === 'active'"
+          ".write": "auth != null && auth.uid === $uid && $uid === root.child('businesses').child($businessId).child('ownerUid').val() && !data.exists() && newData.child('role').val() === 'owner' && newData.child('status').val() === 'active'",
+          ".validate": "newData.hasChildren(['role', 'status', 'createdAt']) && newData.child('role').val() === 'owner' && newData.child('status').val() === 'active' && newData.child('createdAt').isNumber()"
         }
       }
     },
     "userBusinesses": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
+        "$businessId": {
+          ".write": "auth != null && auth.uid === $uid && root.child('businessMembers').child($businessId).child($uid).child('status').val() === 'active' && newData.val() === true"
+        }
       }
     },
     "workspaces": {
       "$businessId": {
         ".read": "auth != null && root.child('businessMembers').child($businessId).child(auth.uid).child('status').val() === 'active'",
-        ".write": "auth != null && root.child('businessMembers').child($businessId).child(auth.uid).child('status').val() === 'active' && (root.child('businessMembers').child($businessId).child(auth.uid).child('role').val() === 'owner' || root.child('businessMembers').child($businessId).child(auth.uid).child('role').val() === 'manager')"
+        "profile": {
+          ".write": "auth != null && root.child('businessMembers').child($businessId).child(auth.uid).child('status').val() === 'active' && (root.child('businessMembers').child($businessId).child(auth.uid).child('role').val() === 'owner' || root.child('businessMembers').child($businessId).child(auth.uid).child('role').val() === 'manager')",
+          ".validate": "newData.hasChildren(['businessName', 'createdAt']) && newData.child('businessName').isString() && newData.child('createdAt').isNumber()"
+        },
+        "leads": {
+          "$leadId": {
+            ".write": "auth != null && root.child('businessMembers').child($businessId).child(auth.uid).child('status').val() === 'active' && (root.child('businessMembers').child($businessId).child(auth.uid).child('role').val() === 'owner' || root.child('businessMembers').child($businessId).child(auth.uid).child('role').val() === 'manager')",
+            ".validate": "newData.hasChildren(['business', 'permission', 'createdAt']) && newData.child('business').isString() && newData.child('business').val().length <= 120 && newData.child('permission').isString() && (newData.child('permission').val() === 'unknown' || newData.child('permission').val() === 'opt-in' || newData.child('permission').val() === 'do-not-contact') && newData.child('createdAt').isNumber()"
+          }
+        },
+        "campaigns": {
+          "$campaignId": {
+            ".write": "auth != null && root.child('businessMembers').child($businessId).child(auth.uid).child('status').val() === 'active' && (root.child('businessMembers').child($businessId).child(auth.uid).child('role').val() === 'owner' || root.child('businessMembers').child($businessId).child(auth.uid).child('role').val() === 'manager')",
+            ".validate": "newData.hasChildren(['message', 'language', 'createdAt']) && newData.child('message').isString() && newData.child('message').val().length <= 10000 && newData.child('language').isString() && newData.child('language').val().length <= 40 && newData.child('createdAt').isNumber()"
+          }
+        }
       }
     }
   }
