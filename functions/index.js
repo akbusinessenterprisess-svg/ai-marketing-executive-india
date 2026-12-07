@@ -65,3 +65,135 @@ exports.bootstrapSuperAdmin = onCall(
     return { success: true, role: "super_admin" };
   }
 );
+
+
+const crypto = require("node:crypto");
+const demoIdentityPepper = defineSecret("DEMO_IDENTITY_PEPPER");
+const DEMO_DURATION_MS = 48 * 60 * 60 * 1000;
+
+function demoHash(value) {
+  return crypto.createHmac("sha256", demoIdentityPepper.value())
+    .update(String(value).trim().toLowerCase())
+    .digest("hex");
+}
+
+function normalizeWebsite(value) {
+  if (!value) return "";
+  let url;
+  try {
+    url = new URL(value.includes("://") ? value : "https://" + value);
+  } catch {
+    throw new HttpsError("invalid-argument", "Enter a valid business website.");
+  }
+  const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+  if (!host || host.includes(" ") || host === "localhost") {
+    throw new HttpsError("invalid-argument", "Enter a valid public business website.");
+  }
+  return host;
+}
+
+exports.createAutomaticDemo = onCall(
+  { secrets: [demoIdentityPepper], enforceAppCheck: true },
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Create an account or sign in first.");
+    }
+
+    const token = request.auth.token;
+    const email = String(token.email || "").trim().toLowerCase();
+    const phone = String(token.phone_number || "").trim();
+    if (!email || token.email_verified !== true || !phone) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Verify your email and mobile number before starting the free demo."
+      );
+    }
+
+    const businessName = String(request.data?.businessName || "").trim();
+    const category = String(request.data?.category || "").trim();
+    const city = String(request.data?.city || "").trim();
+    const website = normalizeWebsite(String(request.data?.website || "").trim());
+    if (businessName.length < 2 || businessName.length > 100 ||
+        category.length < 2 || category.length > 80 ||
+        city.length < 2 || city.length > 100) {
+      throw new HttpsError(
+        "invalid-argument",
+        "Enter a business name, category and city to start the demo."
+      );
+    }
+
+    const uid = request.auth.uid;
+    const emailKey = "email_" + demoHash(email);
+    const phoneKey = "phone_" + demoHash(phone);
+    const businessIdentity = website
+      ? "website:" + website
+      : "business:" + businessName.replace(/[^a-z0-9]/g, "") + "|" +
+        category.replace(/[^a-z0-9]/g, "") + "|" + city.replace(/[^a-z0-9]/g, "");
+    const businessKey = "business_" + demoHash(businessIdentity);
+    const claimsRef = getDatabase(PROJECT_DATABASE_URL).ref("platformDemoClaims");
+    const businessId = getDatabase(PROJECT_DATABASE_URL).ref("businesses").push().key;
+    const now = Date.now();
+    const claim = {
+      uid, businessId, createdAt: now,
+      emailKey, phoneKey, businessKey
+    };
+
+    // A single transaction reserves all three identities together, avoiding
+    // races where simultaneous registrations obtain multiple free trials.
+    const reservation = await claimsRef.transaction((current) => {
+      const claims = current || {};
+      if (claims[emailKey] || claims[phoneKey] || claims[businessKey]) return;
+      claims[emailKey] = claim;
+      claims[phoneKey] = claim;
+      claims[businessKey] = claim;
+      return claims;
+    });
+
+    if (!reservation.committed) {
+      throw new HttpsError(
+        "already-exists",
+        "A free demo has already been used for this email, mobile number or matching business. Please sign in to your existing account or choose a subscription."
+      );
+    }
+
+    const db = getDatabase(PROJECT_DATABASE_URL);
+    const expiresAt = now + DEMO_DURATION_MS;
+    try {
+      const updates = {};
+      updates[`businesses/${businessId}`] = {
+        name: businessName, ownerUid: uid, createdAt: now, status: "active"
+      };
+      updates[`businessMembers/${businessId}/${uid}`] = {
+        role: "owner", status: "active", createdAt: now
+      };
+      updates[`userBusinesses/${uid}/${businessId}`] = true;
+      updates[`workspaces/${businessId}/profile`] = {
+        businessName, category, city, website: website || null, createdAt: now
+      };
+      updates[`platformDemos/${businessId}`] = {
+        ownerUid: uid, businessName, category, city, website: website || null,
+        status: "active", plan: "demo", startedAt: now, expiresAt,
+        limits: {
+          interactions: 50, prospectRecords: 20,
+          marketingDrafts: 5, customerCareSimulations: 10
+        },
+        usage: {
+          interactions: 0, prospectRecords: 0,
+          marketingDrafts: 0, customerCareSimulations: 0
+        }
+      };
+      await db.ref().update(updates);
+      return { success: true, businessId, startedAt: now, expiresAt, durationHours: 48 };
+    } catch (error) {
+      await claimsRef.transaction((current) => {
+        if (!current) return current;
+        for (const key of [emailKey, phoneKey, businessKey]) {
+          if (current[key]?.businessId === businessId) delete current[key];
+        }
+        return current;
+      });
+      console.error("Automatic demo workspace creation failed", error);
+      throw new HttpsError("internal", "We could not create the demo workspace. Please try again.");
+    }
+  }
+);
