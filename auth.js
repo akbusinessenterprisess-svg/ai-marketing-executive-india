@@ -3,7 +3,7 @@ import {
   signInWithPopup, signOut, updateProfile, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
-  ref, get, push, update
+  ref, get, push, set, update
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { auth, db, googleProvider } from "./firebase.js";
 
@@ -57,19 +57,19 @@ $("workspaceForm").addEventListener("submit", async (event) => {
   try {
     const businessId = push(ref(db, "businesses")).key;
     const createdAt = Date.now();
-    const updates = {
-      [`businesses/${businessId}`]: {
-        name, ownerUid: user.uid, createdAt, status: "active"
-      },
-      [`businessMembers/${businessId}/${user.uid}`]: {
-        role: "owner", status: "active", createdAt
-      },
+    // Create the owner record first: subsequent rules verify this existing membership.
+    await set(ref(db, `businesses/${businessId}`), {
+      name, ownerUid: user.uid, createdAt, status: "active"
+    });
+    await set(ref(db, `businessMembers/${businessId}/${user.uid}`), {
+      role: "owner", status: "active", createdAt
+    });
+    await update(ref(db), {
       [`userBusinesses/${user.uid}/${businessId}`]: true,
       [`workspaces/${businessId}/profile`]: {
         businessName: name, createdAt
       }
-    };
-    await update(ref(db), updates);
+    });
     $("workspaceName").value = "";
     status("Workspace created: " + name);
     await loadWorkspaces(user);
