@@ -8,7 +8,7 @@ Mobile-first prototype for a business marketing and customer-support workspace.
 - Create a business workspace; the account that creates it is its owner.
 - List the signed-in user's workspaces.
 - Add, search and remove leads stored in the selected Firebase business workspace.
-- Store contact permission status for each local lead.
+- Store contact permission status with each workspace lead.
 - Generate English, Hindi and Marathi outreach drafts.
 - Save campaign drafts in the selected Firebase business workspace and suggest a basic customer reply.
 
