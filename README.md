@@ -22,6 +22,10 @@ Firebase account access and workspace creation are connected. Leads and campaign
 
 Follow [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Publish the latest tenant-scoped rules from `database.rules.json` in Firebase Console → Realtime Database → Rules before creating or using workspaces. The app cannot publish these rules automatically. Add the actual website host to Firebase Authentication's authorized domains before testing sign-in.
 
+## Demo protection
+
+See [AUTOMATIC_DEMO_PROTECTION.md](AUTOMATIC_DEMO_PROTECTION.md) for the 48-hour automatic demo backend, duplicate-identity protection, deployment steps and remaining launch requirements. The callable is code-complete but is not live until Firebase Functions, App Check, phone verification and the customer setup UI are configured.
+
 ## Next development
 
 1. Test Firebase rules and cross-device workspace data access.
