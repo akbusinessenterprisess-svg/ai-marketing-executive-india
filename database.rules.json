@@ -52,6 +52,11 @@
           }
         }
       }
+    },
+    "platformDemos": {
+      "$businessId": {
+        ".read": "auth != null && data.child('ownerUid').val() === auth.uid"
+      }
     }
   }
 }
