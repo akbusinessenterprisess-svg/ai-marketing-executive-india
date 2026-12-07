@@ -78,27 +78,51 @@ $("workspaceForm").addEventListener("submit", async (event) => {
   } finally { $("createWorkspace").disabled = false; }
 });
 
+function activateWorkspace(id, name) {
+  window.dispatchEvent(new CustomEvent("ame-workspace-change", {
+    detail: id ? { businessId: id, name } : null
+  }));
+}
+
 async function loadWorkspaces(user) {
   const list = $("workspaceList");
+  const select = $("workspaceSelect");
   list.innerHTML = "";
+  select.innerHTML = '<option value="">Choose a workspace</option>';
   try {
     const memberships = await get(ref(db, `userBusinesses/${user.uid}`));
-    if (!memberships.exists()) {
-      list.textContent = "No workspace created yet.";
-      return;
-    }
-    const ids = Object.keys(memberships.val());
+    const ids = memberships.exists() ? Object.keys(memberships.val()) : [];
     for (const id of ids) {
       const business = await get(ref(db, `businesses/${id}`));
-      if (business.exists()) {
-        const item = document.createElement("div");
-        item.className = "workspace-item";
-        item.textContent = business.val().name || "Business workspace";
-        list.appendChild(item);
-      }
+      if (!business.exists() || business.val().ownerUid !== user.uid) continue;
+      const name = business.val().name || "Business workspace";
+      const item = document.createElement("div");
+      item.className = "workspace-item";
+      item.textContent = name;
+      list.appendChild(item);
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = name;
+      select.appendChild(option);
     }
+    select.disabled = select.options.length <= 1;
+    if (select.options.length <= 1) {
+      list.textContent = "No workspace created yet.";
+      activateWorkspace(null);
+      return;
+    }
+    select.onchange = () => {
+      const option = select.options[select.selectedIndex];
+      activateWorkspace(select.value, option ? option.textContent : "");
+    };
+    const activeId = [...select.options].some(option => option.value === select.value && option.value)
+      ? select.value : select.options[1].value;
+    select.value = activeId;
+    const activeOption = select.options[select.selectedIndex];
+    activateWorkspace(activeId, activeOption.textContent);
   } catch (error) {
     list.textContent = "Workspace list unavailable: " + error.message;
+    activateWorkspace(null);
   }
 }
 
@@ -108,6 +132,9 @@ onAuthStateChanged(auth, async (user) => {
   if (!user) {
     $("userLabel").textContent = "";
     $("workspaceList").textContent = "Sign in to view your workspaces.";
+    $("workspaceSelect").innerHTML = '<option value="">Sign in first</option>';
+    $("workspaceSelect").disabled = true;
+    activateWorkspace(null);
     return;
   }
   $("userLabel").textContent = user.displayName || user.email || "Signed-in user";
