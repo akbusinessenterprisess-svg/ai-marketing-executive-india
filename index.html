@@ -1,51 +1,84 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Digital Business AI Technologies</title><meta name="description" content="Digital Business AI Technologies — Your Business. Powered by AI. Meet your AI Manager and three AI Employees for sales, marketing and customer care, available 24/7."><link rel="stylesheet" href="styles.css"></head><body>
-<section class="welcome-screen" id="welcomeScreen" aria-labelledby="welcomeTitle">
-  <div class="welcome-card">
-    <div class="welcome-brand">DIGITAL BUSINESS AI TECHNOLOGIES</div>
-    <p class="welcome-kicker">YOUR BUSINESS. POWERED BY AI.</p>
-    <h1 id="welcomeTitle">A smarter way to run and grow your business.</h1>
-    <p class="welcome-lead">Meet your AI-powered business team: one AI Manager coordinating three dedicated AI Employees — helping you manage sales, marketing and customer care, 24 hours a day, 7 days a week.</p>
-    <div class="welcome-services">
-      <article><span>01</span><h2>AI Sales Executive</h2><p>Discover and organise potential leads, support enquiries, prepare follow-ups and help move sales opportunities forward.</p></article>
-      <article><span>02</span><h2>AI Marketing Executive</h2><p>Plan campaigns, prepare promotional content and help you reach the right audience through approved channels.</p></article>
-      <article><span>03</span><h2>AI Customer Care Executive</h2><p>Assist with routine questions, share business information and route complex requests to your team.</p></article>
-    </div>
-    <div class="welcome-how">
-      <div><h2>How it works</h2><ol><li>Tell us about your business, products, services, prices and customers.</li><li>Your AI Business Setup Assistant organises your business knowledge and instructions.</li><li>Your AI Manager coordinates the three AI Employees using your settings and approved integrations.</li><li>Monitor activity, review reports, give instructions or pause an employee whenever you choose.</li></ol></div>
-      <div class="welcome-benefit"><h2>More time for what matters.</h2><p>Reduce repetitive manual work, respond to customers more consistently and spend less time coordinating everyday tasks. Your AI team can support routine work around the clock, so you can focus on serving customers and growing your business.</p><p class="control-note">You stay in control of approvals, budgets, permissions and business decisions. Availability and actions depend on your selected plan, integrations and usage limits.</p></div>
-    </div>
-    <div class="welcome-demo"><div><span class="demo-label">TRY BEFORE YOU SUBSCRIBE</span><h2>Experience it with a 2-day free demo.</h2><p>Explore how the AI team can support your business before choosing a subscription. Create an account to request your demo.</p></div><div class="welcome-actions"><button type="button" id="welcomeDemo">Request my 2-day demo</button><button type="button" class="welcome-secondary" id="welcomeExplore">Explore the website</button></div></div>
-    <p class="welcome-foot">Digital Business AI Technologies · Your Business. Powered by AI.</p>
-  </div>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Business AI Technologies | AI Business Team Plans</title>
+<meta name="description" content="Grow your business with one AI Manager and three AI Employees for sales, marketing and customer care. Explore plans and request a 2-day demo.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="sales-page">
+<header class="sales-header">
+  <a class="sales-brand" href="#top">DIGITAL BUSINESS AI TECHNOLOGIES<span>Your Business. Powered by AI.</span></a>
+  <nav><a href="#how-it-works">How it works</a><a href="#plans">Plans</a><a href="#enquiry">2-day demo</a><a class="platform-link" href="platform/">WhatsApp Platform</a></nav>
+</header>
+<main class="sales-main" id="top">
+<section class="sales-hero">
+  <p class="sales-eyebrow">YOUR BUSINESS. POWERED BY AI.</p>
+  <h1>Your own AI business team.<br><span>Working around the clock.</span></h1>
+  <p class="sales-intro">One AI Manager. Three AI Employees. A coordinated team to help you discover opportunities, support sales, run marketing activities and assist your customers — 24/7.</p>
+  <div class="sales-hero-actions"><a class="sales-primary" href="#plans">Explore subscription plans</a><a class="sales-secondary" href="#enquiry" data-demo-link>Request a 2-day free demo</a></div>
+  <p class="sales-small">You stay in control of instructions, approvals, permissions and spending limits.</p>
 </section>
-<header><div><b>Digital Business AI Technologies</b><small>Your Business. Powered by AI.</small></div><a class="platform-link" href="platform/">WhatsApp Platform</a><label class="language-picker">Language<select id="uiLanguage" aria-label="Interface language"></select></label><button id="add">+ Add lead</button></header><main>
-<section class="panel auth-panel" id="auth-panel">
-  <h2>Account & business workspace</h2>
-  <div id="signedOutPanel">
-    <p class="note">Create your account or sign in to set up a private business workspace.</p>
-    <label>Your name<input id="authName" autocomplete="name" placeholder="Business owner name"></label>
-    <label>Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
-    <label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters"></label>
-    <div class="auth-actions"><button id="signUp">Create account</button><button id="signIn" class="secondary">Sign in</button><button id="googleSignIn" class="google-button">Continue with Google</button></div>
-  </div>
-  <div id="signedInPanel" hidden>
-    <p>Signed in as <strong id="userLabel"></strong></p>
-    <form id="workspaceForm">
-      <label>Business / workspace name<input id="workspaceName" required maxlength="80" placeholder="e.g. My Business"></label>
-      <button id="createWorkspace" type="submit">Create business workspace</button>
-    </form>
-    <h3>Your workspaces</h3><div id="workspaceList" class="workspace-list">Loading…</div>
-    <label>Active business workspace<select id="workspaceSelect" disabled><option value="">Loading workspaces…</option></select></label>
-    <button id="signOut" class="secondary">Sign out</button>
-  </div>
-  <p id="authStatus" class="auth-status" aria-live="polite">Firebase account access is ready to test once the website is hosted on an authorized domain.</p>
+<section class="sales-value" id="how-it-works">
+  <div><span>01</span><h2>AI Sales Executive</h2><p>Organise potential leads, support enquiries, prepare follow-ups and help your team move sales opportunities forward.</p></div>
+  <div><span>02</span><h2>AI Marketing Executive</h2><p>Prepare campaigns, promotional content and customer outreach for your approved marketing channels.</p></div>
+  <div><span>03</span><h2>AI Customer Care Executive</h2><p>Assist with routine customer questions, share your business information and route complex matters to a human.</p></div>
 </section>
-<section class="hero"><p>YOUR BUSINESS. POWERED BY AI.</p><h1>Find prospects.<br><span>Grow your business.</span></h1><small>One AI Manager. Three AI Employees. Sales, marketing and customer care in one workspace.</small></section>
-<p id="dataStatus" class="note" aria-live="polite">Sign in and choose a business workspace to sync leads and campaign drafts.</p>
-<section class="stats"><article><small>Total leads</small><strong id="count">0</strong></article><article><small>Saved drafts</small><strong id="draftCount">0</strong></article><article><small>Opted-in contacts</small><strong id="optCount">0</strong></article></section>
-<div class="columns"><section class="panel"><h2>Lead workspace</h2><input id="search" placeholder="Search businesses"><div class="scroll"><table><thead><tr><th>Business</th><th>Contact</th><th>City</th><th>Permission</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<section class="panel"><h2>AI campaign writer</h2><label>Business type<input id="industry" placeholder="e.g. restaurant"></label><label>Your service / offer<input id="offer" placeholder="e.g. website design"></label><label>Campaign language<select id="language" aria-label="Campaign language"></select></label><p id="languageStatus" class="note">Choose from English and 22 scheduled Indian languages. AI-generated translations will be connected in a later stage.</p><button id="generate">Generate draft</button><textarea id="draft" rows="8" placeholder="Your message draft appears here"></textarea><button class="secondary" id="save">Save draft</button></section></div>
-<div class="columns"><section class="panel"><h2>Customer reply assistant</h2><textarea id="question" rows="3" placeholder="Paste a customer question"></textarea><button id="reply">Suggest reply</button><p id="answer" class="answer">Suggested response appears here.</p></section><section class="panel"><h2>Build status</h2><ul><li>Responsive front-end prototype ready</li><li>Firebase Authentication connected</li><li>Private business workspace setup connected</li><li>AI, lead discovery and messaging: next</li></ul><p class="note">This demo does not send messages. Contact permission and opt-outs must be respected.</p></section></div><footer>Digital Business AI Technologies · Your Business. Powered by AI. · Prototype v0.2</footer></main>
-<dialog id="modal"><form id="leadForm"><h2>Add business lead</h2><label>Business name<input name="business" required></label><label>Contact details<input name="contact"></label><label>City<input name="city"></label><label>Permission<select name="permission"><option value="unknown">Not confirmed</option><option value="opt-in">Opted in</option><option value="do-not-contact">Do not contact</option></select></label><button>Save lead</button><button type="button" class="secondary" id="cancel">Cancel</button></form></dialog>
-<script type="module" src="app.js"></script><script type="module" src="auth.js"></script><script type="module" src="language.js"></script></body></html>
+<section class="how-section">
+  <div><p class="sales-eyebrow">SIMPLE TO GET STARTED</p><h2>Your AI team learns how your business works.</h2></div>
+  <ol><li><b>Tell us about your business.</b> Add your products, services, prices, policies and ideal customers.</li><li><b>Set up your AI team.</b> Your business information becomes the shared knowledge base for your AI Manager and three AI Employees.</li><li><b>Choose your channels and rules.</b> Set permissions, approval steps, working limits and the tasks your team can handle.</li><li><b>Monitor and guide.</b> Review activity and reports, give instructions, or pause an employee whenever you need.</li></ol>
+</section>
+<section class="savings-section">
+  <div><p class="sales-eyebrow">MORE TIME FOR BUSINESS GROWTH</p><h2>Spend less time on repetitive work. More time on your customers.</h2><p>Automating suitable routine tasks can reduce manual follow-ups, help respond more consistently and lower the time spent coordinating everyday work. Your actual savings depend on your business, workload, plan and connected services.</p></div>
+  <div class="always-card"><strong>24/7</strong><span>AI team availability</span><p>Work can continue while you are busy or offline, within the limits and permissions you set.</p></div>
+</section>
+<section class="plans-section" id="plans">
+  <div class="section-heading"><p class="sales-eyebrow">CHOOSE YOUR AI TEAM PLAN</p><h2>Simple monthly subscription plans</h2><p>Every paid plan includes one AI Manager and all three AI Employees. Choose the capacity that fits your business.</p></div>
+  <div class="plan-grid">
+    <article class="plan-card">
+      <p class="plan-name">STARTER</p><h3>For small businesses</h3><div class="plan-price">₹2,999 <small>/ month</small></div>
+      <p class="plan-summary">Get started with an AI-powered business team.</p>
+      <ul><li>AI Manager + 3 AI Employees</li><li>1 business workspace</li><li>Up to 500 AI interactions / month</li><li>Up to 100 prospect records / month</li><li>1 connected communication channel</li><li>Basic activity summary</li></ul>
+      <button class="choose-plan" type="button" data-plan="Starter" data-price="₹2,999/month">Choose Starter</button>
+    </article>
+    <article class="plan-card plan-featured">
+      <div class="popular-label">MOST POPULAR</div><p class="plan-name">GROWTH</p><h3>For growing businesses</h3><div class="plan-price">₹4,999 <small>/ month</small></div>
+      <p class="plan-summary">More capacity to reach and support customers.</p>
+      <ul><li>AI Manager + 3 AI Employees</li><li>1 business workspace</li><li>Up to 1,500 AI interactions / month</li><li>Up to 500 prospect records / month</li><li>Up to 3 connected channels</li><li>Campaign and performance reports</li><li>Priority support</li></ul>
+      <button class="choose-plan" type="button" data-plan="Growth" data-price="₹4,999/month">Choose Growth</button>
+    </article>
+    <article class="plan-card">
+      <p class="plan-name">BUSINESS</p><h3>For established teams</h3><div class="plan-price">₹7,999 <small>/ month</small></div>
+      <p class="plan-summary">Higher capacity and stronger team controls.</p>
+      <ul><li>AI Manager + 3 AI Employees</li><li>1 business workspace</li><li>Up to 4,000 AI interactions / month</li><li>Up to 1,500 prospect records / month</li><li>Up to 5 connected channels</li><li>Advanced reports and approval controls</li><li>Priority support</li></ul>
+      <button class="choose-plan" type="button" data-plan="Business" data-price="₹7,999/month">Choose Business</button>
+    </article>
+    <article class="plan-card">
+      <p class="plan-name">ENTERPRISE</p><h3>For larger organisations</h3><div class="plan-price custom-price">Custom pricing</div>
+      <p class="plan-summary">A solution configured around your operations.</p>
+      <ul><li>AI Manager + 3 AI Employees</li><li>Custom workspaces and team access</li><li>Custom interaction and lead capacity</li><li>Channel and integration planning</li><li>Custom reporting and governance</li><li>Dedicated onboarding discussion</li></ul>
+      <button class="choose-plan" type="button" data-plan="Enterprise" data-price="Custom quote">Request a quote</button>
+    </article>
+  </div>
+  <p class="plan-disclaimer">Plan allowances are proposed launch limits and will be finalised before paid activation. External provider charges, including Meta/WhatsApp fees, may be additional until consolidated billing is available. Messaging is subject to customer consent, channel policies and applicable laws. No plan provides unlimited messaging.</p>
+</section>
+<section class="demo-strip"><div><p class="sales-eyebrow">TRY BEFORE YOU SUBSCRIBE</p><h2>Not sure which plan is right?</h2><p>Request a 2-day free demo and see how the AI team is designed to support your business before deciding.</p></div><a class="sales-primary" href="#enquiry" data-demo-link>Request your free demo</a></section>
+<section class="enquiry-section" id="enquiry">
+  <div class="enquiry-heading"><p class="sales-eyebrow">TAKE THE NEXT STEP</p><h2>Tell us where to reach you.</h2><p>Select a plan above, then submit your details. Our team can follow up about your subscription or 2-day demo.</p></div>
+  <form id="subscriptionForm" class="enquiry-form">
+    <div class="selected-plan-row"><span>Selected plan</span><strong id="selectedPlanLabel">Please select a plan above</strong></div>
+    <input type="hidden" id="selectedPlan" name="selectedPlan" value="">
+    <label>Request type<select id="requestType" name="requestType" required><option value="2-day free demo">2-day free demo</option><option value="Subscription enquiry">Subscription enquiry</option><option value="Enterprise quotation">Enterprise quotation</option></select></label>
+    <label>Company or individual name<input name="customerName" type="text" autocomplete="organization" required maxlength="120" placeholder="Enter your company or full name"></label>
+    <label>Phone number<input name="phone" type="tel" autocomplete="tel" required maxlength="20" placeholder="Include country code, e.g. +91"></label>
+    <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="160" placeholder="name@example.com"></label>
+    <label>Location<input name="location" type="text" autocomplete="address-level2" required maxlength="120" placeholder="City, State, Country"></label>
+    <label class="consent-line"><input name="contactConsent" type="checkbox" required> I agree that Digital Business AI Technologies may contact me about this enquiry.</label>
+    <button class="submit-enquiry" type="submit">Submit enquiry</button>
+    <p id="formStatus" class="form-status" role="status">Your details will be used to respond to this enquiry.</p>
+  </form>
+</section>
+<footer class="sales-footer"><b>Digital Business AI Technologies</b><span>Your Business. Powered by AI.</span><span>AI support is subject to plan limits, permissions and connected service availability.</span></footer>
+</main>
+<script src="subscription.js"></script>
+</body></html>
