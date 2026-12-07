@@ -34,3 +34,13 @@ Use only lawful, permitted contact sources. A publicly visible phone number or e
 ## Run
 
 Serve the static files from an HTTPS website. Firebase Auth popup sign-in may not work from a local `file://` URL.
+
+
+## WhatsApp platform development (in progress)
+
+- Product architecture and release gates: `docs/WHATSAPP_PLATFORM_ARCHITECTURE.md`.
+- Indian language coverage registry: `config/indian-languages.json` (English plus the 22 scheduled Indian languages; translations and native-speaker QA are still pending).
+- Workspace interface preview: `platform/index.html` (no live WhatsApp sending yet).
+- Open the preview from the main dashboard using **WhatsApp Platform**.
+
+The platform preview is a UI shell only. Live WhatsApp requires approved Meta/BSP onboarding, server-side token storage, webhook verification, consent controls, provider billing confirmation and usage reconciliation. Do not enter customer or provider secrets into the static website.
