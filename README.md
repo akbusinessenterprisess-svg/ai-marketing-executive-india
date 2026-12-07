@@ -1,6 +1,6 @@
-# Digital Business AI
+# Digital Business AI Technologies
 
-**By Digital Business AI Technologies**
+**Tagline: Your Business. Powered by AI.**
 
 A mobile-first prototype for an AI-powered business workspace, designed to grow into a coordinated team of AI employees: Sales, Marketing and Customer Care, managed by an AI Manager.
 
