@@ -115,11 +115,12 @@ $("generate").onclick = () => {
     return;
   }
   const messages = {
-    English: "Hello, I came across your " + industry + " business. We provide " + offer + " to help businesses reach more customers. Would you be open to a short conversation to see whether this could help? Thank you.",
-    Hindi: "नमस्ते, आपके " + industry + " व्यवसाय के बारे में जानकारी मिली। हम " + offer + " सेवा प्रदान करते हैं। क्या आप इस बारे में संक्षिप्त बातचीत करना चाहेंगे? धन्यवाद।",
-    Marathi: "नमस्कार, आपल्या " + industry + " व्यवसायाबद्दल माहिती मिळाली. आम्ही " + offer + " ही सेवा देतो. याबद्दल थोडक्यात बोलायला आपण इच्छुक आहात का? धन्यवाद."
+    en: "Hello, I came across your " + industry + " business. We provide " + offer + " to help businesses reach more customers. Would you be open to a short conversation to see whether this could help? Thank you.",
+    hi: "नमस्ते, आपके " + industry + " व्यवसाय के बारे में जानकारी मिली। हम " + offer + " सेवा प्रदान करते हैं। क्या आप इस बारे में संक्षिप्त बातचीत करना चाहेंगे? धन्यवाद।",
+    mr: "नमस्कार, आपल्या " + industry + " व्यवसायाबद्दल माहिती मिळाली. आम्ही " + offer + " ही सेवा देतो. याबद्दल थोडक्यात बोलायला आपण इच्छुक आहात का? धन्यवाद।"
   };
-  $("draft").value = messages[language];
+  $("draft").value = messages[language] ||
+    "This language is available in the language selector. AI campaign generation for this language will be enabled when the multilingual AI service is connected. No automatic translation has been substituted.";
 };
 $("save").onclick = async () => {
   const message = $("draft").value.trim();
