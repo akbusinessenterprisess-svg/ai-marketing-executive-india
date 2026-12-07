@@ -2,7 +2,7 @@
 
 **Tagline: Your Business. Powered by AI.**
 
-A mobile-first prototype for an AI-powered business workspace, designed to grow into a coordinated team of AI employees: Sales, Marketing and Customer Care, managed by an AI Manager.
+A mobile-first prototype for **One AI Business Executive** with four integrated capabilities: Sales, Marketing, Customer Care and Business Management. Management is built into the same employee; there is no separate AI Manager subscription.
 
 ## Current features
 
@@ -12,11 +12,12 @@ A mobile-first prototype for an AI-powered business workspace, designed to grow 
 - Add, search and remove leads stored in the selected Firebase business workspace.
 - Store contact permission status with each workspace lead.
 - Generate English, Hindi and Marathi outreach drafts.
+- Interactive simulated product preview at [ai-employee-demo.html](ai-employee-demo.html); clearly labelled as a simulation, not a live AI connection.
 - Save campaign drafts in the selected Firebase business workspace and suggest a basic customer reply.
 
 ## Current limitations
 
-Firebase account access and workspace creation are connected. Leads and campaign drafts sync under the selected business workspace in Firebase Realtime Database. The workspace selector is available after sign-in. AI generation is currently template-based. There is no automated lead discovery or email/SMS/WhatsApp sending.
+Firebase account access and workspace creation are connected. Leads and campaign drafts sync under the selected business workspace in Firebase Realtime Database. The workspace selector is available after sign-in. AI generation is currently template-based. The interactive AI Business Executive demo uses sample browser-side responses and is not connected to a live AI model or external channels. There is no automated lead discovery or email/SMS/WhatsApp sending.
 
 ## Firebase setup
 
@@ -25,6 +26,10 @@ Follow [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Publish the latest tenant-scoped 
 ## Demo protection
 
 See [AUTOMATIC_DEMO_PROTECTION.md](AUTOMATIC_DEMO_PROTECTION.md) for the 48-hour automatic demo backend, duplicate-identity protection, deployment steps and remaining launch requirements. The callable is code-complete but is not live until Firebase Functions, App Check, phone verification and the customer setup UI are configured.
+
+## Product model
+
+The customer-facing product is one AI Business Executive handling Sales, Marketing, Customer Care and Business Management. The employee uses one shared business knowledge base, routes tasks internally, prepares reports and requests owner approval for sensitive actions.
 
 ## Next development
 
