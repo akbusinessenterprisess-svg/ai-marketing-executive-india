@@ -1,6 +1,8 @@
-# AI Marketing Executive India
+# Digital Business AI
 
-Mobile-first prototype for a business marketing and customer-support workspace.
+**By Digital Business AI Technologies**
+
+A mobile-first prototype for an AI-powered business workspace, designed to grow into a coordinated team of AI employees: Sales, Marketing and Customer Care, managed by an AI Manager.
 
 ## Current features
 
@@ -14,7 +16,7 @@ Mobile-first prototype for a business marketing and customer-support workspace.
 
 ## Current limitations
 
-Firebase account access and workspace creation are connected. Leads and campaign drafts now sync under the selected business workspace in Firebase Realtime Database. The workspace selector is available after sign-in. AI generation is currently template-based. There is no automated lead discovery or email/SMS/WhatsApp sending.
+Firebase account access and workspace creation are connected. Leads and campaign drafts sync under the selected business workspace in Firebase Realtime Database. The workspace selector is available after sign-in. AI generation is currently template-based. There is no automated lead discovery or email/SMS/WhatsApp sending.
 
 ## Firebase setup
 
@@ -34,7 +36,6 @@ Use only lawful, permitted contact sources. A publicly visible phone number or e
 ## Run
 
 Serve the static files from an HTTPS website. Firebase Auth popup sign-in may not work from a local `file://` URL.
-
 
 ## WhatsApp platform development (in progress)
 
