@@ -1,34 +1,34 @@
-# Firebase foundation (safe initial setup)
+# Firebase setup
 
-This project is currently a browser-only prototype. Firebase is **not connected yet**.
+Firebase project: `ai-marketing-executive-india`
 
-## Intended first Firebase services
+The browser app now initializes Firebase Authentication and Realtime Database from `firebase.js`. Email/password and Google sign-in are wired in `auth.js`. No Analytics SDK is loaded.
 
-- Firebase Authentication: email/password and Google sign-in.
-- Realtime Database: tenant/workspace data (the project owner prefers RTDB).
-- Firebase Hosting: serve the web app.
+## One-time console steps
 
-## Important security rule
+1. In Firebase Console, open **Realtime Database → Rules**.
+2. Replace the rules with the exact contents of this repository's `database.rules.json`.
+3. Click **Publish**. The rules keep data private and allow a signed-in user to create a business, establish their own owner membership, and access only that business workspace.
+4. In **Authentication → Settings → Authorized domains**, ensure the domain serving the website is listed. For GitHub Pages this is normally `akbusinessenterprisess-svg.github.io`; add it only if that is the actual hosting domain. Google sign-in also requires the provider's support email to be configured.
+5. Deploy the site over HTTPS before testing sign-in. Opening the HTML as a local file may not work with Firebase Auth or Google popup sign-in.
 
-The included `database.rules.json` deliberately denies every read and write. This is a safe starting point, not the final application rules. Do not loosen it to `.read: true`, `.write: true`, or merely `auth != null`.
+## Current connected features
 
-Before enabling customer data, implement and test:
-1. Authenticated user identity.
-2. A membership record for each user under each business/workspace.
-3. Server-verified role checks for workspace owners, staff, and platform administrators.
-4. Tenant-scoped paths so one business cannot read another business's leads, messages, campaigns, or knowledge.
-5. Server-side validation for sensitive changes, billing, campaign sending, and platform-admin actions.
-6. Consent evidence, do-not-contact suppression, audit logs, retention, and deletion workflows.
+- Email/password account creation and sign-in.
+- Google popup sign-in.
+- Sign-out.
+- Create a business workspace with the signed-in user as owner.
+- List the signed-in user's workspaces.
 
-## Setup sequence
+## Security scope and current limitations
 
-1. Create a separate Firebase project for this app (keep it separate from other websites/apps).
-2. Create a Realtime Database in a nearby supported region and keep the rules closed.
-3. Enable Email/Password and Google providers in Authentication when ready.
-4. Add the Firebase web app and save its public configuration for the frontend. Firebase web config is not a secret; security must come from Authentication, database rules, and server-side authorization.
-5. Do not put Gemini, email, WhatsApp, payment, or other private API keys in browser JavaScript.
-6. Deploy only after the hosting configuration and reviewed security rules are ready.
+- The Realtime Database rules are tenant-scoped. Workspace records are readable by active members; only owner/manager roles can write workspace data. At this stage, the UI creates owner memberships only; team invitations and role management are not implemented.
+- The user-owned workspace index can only be read/written by that signed-in user. A forged index entry does not grant access to another business; the business and workspace rules still check membership.
+- Leads and campaign drafts in the current prototype still use browser localStorage; they are not yet synchronized to the business workspace.
+- This is an early MVP foundation, not a production security audit. Add emulator tests for cross-tenant access, owner changes, membership lifecycle and validation before onboarding real customer data.
+- Do not put Gemini, email, WhatsApp, payment, or service-account private keys in browser JavaScript. Outbound messaging and privileged operations need trusted server-side code and policy checks.
+- Do not send marketing to contacts with unknown permission. Keep opt-out and suppression controls.
 
-## Current limits
+## Firebase web configuration
 
-The prototype still stores its sample data in the current browser only. It has no real login, cloud sync, AI service, lead scraping, email/SMS/WhatsApp sending, or scheduled automation. Free-tier quotas and provider policies apply; some backend and messaging features may require billing or paid approval.
+The Firebase web configuration is in `firebase.js`. Firebase web API keys identify the project and are not service-account secrets. Restrict the key to the required APIs and actual website referrers in Google Cloud once the final hosting domain is known. Never publish service-account JSON or private server credentials.
