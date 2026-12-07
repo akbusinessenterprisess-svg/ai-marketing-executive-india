@@ -7,23 +7,23 @@ Mobile-first prototype for a business marketing and customer-support workspace.
 - Firebase Email/Password and Google sign-in.
 - Create a business workspace; the account that creates it is its owner.
 - List the signed-in user's workspaces.
-- Add, search and remove local sample leads.
+- Add, search and remove leads stored in the selected Firebase business workspace.
 - Store contact permission status for each local lead.
 - Generate English, Hindi and Marathi outreach drafts.
-- Save drafts locally and suggest a basic customer reply.
+- Save campaign drafts in the selected Firebase business workspace and suggest a basic customer reply.
 
 ## Current limitations
 
-Firebase account access and workspace creation are connected. Leads and campaign drafts still stay in the current browser's local storage; they are not yet synced to the workspace. AI generation is currently template-based. There is no automated lead discovery or email/SMS/WhatsApp sending.
+Firebase account access and workspace creation are connected. Leads and campaign drafts now sync under the selected business workspace in Firebase Realtime Database. The workspace selector is available after sign-in. AI generation is currently template-based. There is no automated lead discovery or email/SMS/WhatsApp sending.
 
 ## Firebase setup
 
-Follow [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Publish the tenant-scoped rules from `database.rules.json` in Firebase Console → Realtime Database → Rules before creating a workspace. Add the actual website host to Firebase Authentication's authorized domains before testing sign-in.
+Follow [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Publish the latest tenant-scoped rules from `database.rules.json` in Firebase Console → Realtime Database → Rules before creating or using workspaces. The app cannot publish these rules automatically. Add the actual website host to Firebase Authentication's authorized domains before testing sign-in.
 
 ## Next development
 
-1. Persist leads and campaigns under each business workspace.
-2. Add workspace switching and secure team invitations/roles.
+1. Test Firebase rules and cross-device workspace data access.
+2. Add secure team invitations and role management.
 3. Add secure server-side AI integration.
 4. Add compliant lead discovery/import from permitted sources.
 5. Add approved email and WhatsApp integrations with opt-in, opt-out and audit controls.
