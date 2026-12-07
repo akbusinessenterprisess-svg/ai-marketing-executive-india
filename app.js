@@ -142,3 +142,15 @@ $("reply").onclick = () => {
     : "Please enter a customer message first.";
 };
 render();
+
+
+// Welcome introduction: shown whenever a visitor opens the website.
+const welcomeScreen = $("welcomeScreen");
+$("welcomeExplore").onclick = () => {
+  welcomeScreen.hidden = true;
+};
+$("welcomeDemo").onclick = () => {
+  welcomeScreen.hidden = true;
+  $("auth-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("authName").focus({ preventScroll: true });
+};
