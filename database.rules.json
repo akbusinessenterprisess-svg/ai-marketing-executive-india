@@ -1,6 +1,39 @@
 {
   "rules": {
     ".read": false,
-    ".write": false
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "businesses": {
+      "$businessId": {
+        ".read": "auth != null && (data.child('ownerUid').val() === auth.uid || root.child('businessMembers').child($businessId).child(auth.uid).child('status').val() === 'active')",
+        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.child('ownerUid').val() === auth.uid && newData.child('ownerUid').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['name', 'ownerUid', 'createdAt']) && newData.child('ownerUid').isString() && newData.child('name').isString()"
+      }
+    },
+    "businessMembers": {
+      "$businessId": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('businesses').child($businessId).child('ownerUid').val() === auth.uid)",
+          ".write": "auth != null && auth.uid === $uid && $uid === root.child('businesses').child($businessId).child('ownerUid').val() && !data.exists() && newData.child('role').val() === 'owner' && newData.child('status').val() === 'active'"
+        }
+      }
+    },
+    "userBusinesses": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "workspaces": {
+      "$businessId": {
+        ".read": "auth != null && root.child('businessMembers').child($businessId).child(auth.uid).child('status').val() === 'active'",
+        ".write": "auth != null && root.child('businessMembers').child($businessId).child(auth.uid).child('status').val() === 'active' && (root.child('businessMembers').child($businessId).child(auth.uid).child('role').val() === 'owner' || root.child('businessMembers').child($businessId).child(auth.uid).child('role').val() === 'manager')"
+      }
+    }
   }
 }
