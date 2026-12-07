@@ -1,26 +1,36 @@
 # AI Marketing Executive India
 
-Mobile-first front-end prototype for a business marketing and customer-support workspace.
+Mobile-first prototype for a business marketing and customer-support workspace.
 
-## Version 0.1 features
-- Add, search and remove business leads
-- Store a contact permission status for each lead
-- Generate English, Hindi and Marathi outreach drafts
-- Save draft messages locally
-- Generate a basic suggested customer reply
+## Current features
 
-## Important limitations
-This is currently a browser-only prototype. It does not yet connect to Firebase, AI APIs, automated lead discovery, email, SMS or WhatsApp. Data is saved only in the current browser's local storage and is not synchronized between devices. No message is sent.
+- Firebase Email/Password and Google sign-in.
+- Create a business workspace; the account that creates it is its owner.
+- List the signed-in user's workspaces.
+- Add, search and remove local sample leads.
+- Store contact permission status for each local lead.
+- Generate English, Hindi and Marathi outreach drafts.
+- Save drafts locally and suggest a basic customer reply.
 
-## Planned development
-1. Firebase Authentication and tenant-isolated Realtime Database rules.
-2. Business profiles and knowledge bases.
-3. Secure server-side AI endpoint; never expose API keys in browser code.
-4. Permission-aware lead discovery/import from permitted sources.
-5. Official email and WhatsApp integrations with opt-in, opt-out and audit controls.
-6. Reports, subscriptions and platform-owner administration.
+## Current limitations
 
-Use only lawful, permitted contact sources. Do not send unsolicited marketing. Respect opt-outs and applicable Indian privacy, TRAI/DLT and channel-provider requirements.
+Firebase account access and workspace creation are connected. Leads and campaign drafts still stay in the current browser's local storage; they are not yet synced to the workspace. AI generation is currently template-based. There is no automated lead discovery or email/SMS/WhatsApp sending.
+
+## Firebase setup
+
+Follow [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Publish the tenant-scoped rules from `database.rules.json` in Firebase Console → Realtime Database → Rules before creating a workspace. Add the actual website host to Firebase Authentication's authorized domains before testing sign-in.
+
+## Next development
+
+1. Persist leads and campaigns under each business workspace.
+2. Add workspace switching and secure team invitations/roles.
+3. Add secure server-side AI integration.
+4. Add compliant lead discovery/import from permitted sources.
+5. Add approved email and WhatsApp integrations with opt-in, opt-out and audit controls.
+6. Add reports, subscriptions and platform-owner administration.
+
+Use only lawful, permitted contact sources. A publicly visible phone number or email address is not automatic marketing consent. Respect opt-outs and applicable Indian privacy, TRAI/DLT and channel-provider requirements.
 
 ## Run
-Open `index.html` in a browser or deploy as a static website. No build step is required.
+
+Serve the static files from an HTTPS website. Firebase Auth popup sign-in may not work from a local `file://` URL.
