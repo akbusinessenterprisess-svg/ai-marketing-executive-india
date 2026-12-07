@@ -3,7 +3,7 @@ import {
   signInWithPopup, signOut, updateProfile, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
-  ref, get, set, push, serverTimestamp
+  ref, get, push, update
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { auth, db, googleProvider } from "./firebase.js";
 
@@ -55,18 +55,21 @@ $("workspaceForm").addEventListener("submit", async (event) => {
   $("createWorkspace").disabled = true;
   status("Creating your private business workspace…");
   try {
-    const businessRef = push(ref(db, "businesses"));
-    const businessId = businessRef.key;
-    await set(businessRef, {
-      name, ownerUid: user.uid, createdAt: Date.now(), status: "active"
-    });
-    await set(ref(db, `businessMembers/${businessId}/${user.uid}`), {
-      role: "owner", status: "active", createdAt: Date.now()
-    });
-    await set(ref(db, `userBusinesses/${user.uid}/${businessId}`), true);
-    await set(ref(db, `workspaces/${businessId}/profile`), {
-      businessName: name, createdAt: Date.now()
-    });
+    const businessId = push(ref(db, "businesses")).key;
+    const createdAt = Date.now();
+    const updates = {
+      [`businesses/${businessId}`]: {
+        name, ownerUid: user.uid, createdAt, status: "active"
+      },
+      [`businessMembers/${businessId}/${user.uid}`]: {
+        role: "owner", status: "active", createdAt
+      },
+      [`userBusinesses/${user.uid}/${businessId}`]: true,
+      [`workspaces/${businessId}/profile`]: {
+        businessName: name, createdAt
+      }
+    };
+    await update(ref(db), updates);
     $("workspaceName").value = "";
     status("Workspace created: " + name);
     await loadWorkspaces(user);
