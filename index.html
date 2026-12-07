@@ -5,11 +5,16 @@
 <title>Digital Business AI Technologies | AI Business Team Plans</title>
 <meta name="description" content="Grow your business with one AI Manager and three AI Employees for sales, marketing and customer care. Explore plans and request a 2-day demo.">
 <link rel="stylesheet" href="styles.css">
+
+<style>
+.sales-header nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.account-status{font-size:12px;color:#64748b;max-width:180px;overflow-wrap:anywhere}.home-signout{border:1px solid #cbd5e1;background:#fff;color:#172033;border-radius:9px;padding:9px 13px;font:inherit;font-weight:600;cursor:pointer}.home-signout[hidden]{display:none}.home-signout:hover{background:#f1f5f9}
+@media(max-width:760px){.sales-header nav{gap:10px}.account-status{max-width:120px}}
+</style>
 </head>
 <body class="sales-page">
 <header class="sales-header">
   <a class="sales-brand" href="#top">DIGITAL BUSINESS AI TECHNOLOGIES<span>Your Business. Powered by AI.</span></a>
-  <nav><a href="#how-it-works">How it works</a><a href="#plans">Plans</a><a href="#enquiry">2-day demo</a><a class="platform-link" href="platform/">WhatsApp Platform</a></nav>
+  <nav><a href="#how-it-works">How it works</a><a href="#plans">Plans</a><a href="#enquiry">2-day demo</a><a class="platform-link" href="platform/">WhatsApp Platform</a><span id="accountStatus" class="account-status" aria-live="polite">Checking account…</span><button id="homeSignOut" class="home-signout" type="button" hidden>Sign out</button></nav>
 </header>
 <main class="sales-main" id="top">
 <section class="sales-hero">
@@ -81,4 +86,5 @@
 <footer class="sales-footer"><b>Digital Business AI Technologies</b><span>Your Business. Powered by AI.</span><span>AI support is subject to plan limits, permissions and connected service availability.</span></footer>
 </main>
 <script src="subscription.js"></script>
+<script type="module" src="sales-auth.js"></script>
 </body></html>
