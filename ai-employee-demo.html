@@ -22,6 +22,21 @@
 <div class="demo-cap">🧠<b>Management</b><small>Priorities and reports</small></div>
 </div>
 </section>
+<section class="demo-panel" id="businessProfilePanel">
+<h2>Set up your business profile</h2>
+<p class="demo-note">Add basic business details so the AI can tailor its suggestions. Your profile is saved only in this browser and is sent to the AI service with your chat messages. Do not enter passwords, payment details or private customer information.</p>
+<div class="profile-grid">
+<label>Business name<input id="bpName" maxlength="100" placeholder="e.g. ABC Services"></label>
+<label>Business type / industry<input id="bpIndustry" maxlength="100" placeholder="e.g. Restaurant, salon, music studio"></label>
+<label>City / service area<input id="bpLocation" maxlength="100" placeholder="e.g. Mumbai"></label>
+<label>Ideal customers<input id="bpCustomers" maxlength="250" placeholder="Who do you want to reach?"></label>
+<label>Products or services<textarea id="bpOffer" rows="2" maxlength="500" placeholder="What do you sell or provide?"></textarea></label>
+<label>What makes your business different?<textarea id="bpUSP" rows="2" maxlength="500" placeholder="Your strengths, quality, experience or special offer"></textarea></label>
+<label>Price range / key prices<input id="bpPrices" maxlength="250" placeholder="Optional"></label>
+<label>AI response language<select id="bpLanguage"><option value="Match my message">Match my message</option><option value="English">English</option><option value="Hindi">Hindi</option><option value="Marathi">Marathi</option></select></label>
+</div>
+<div class="profile-actions"><button type="button" id="saveProfile">Save business profile</button><button type="button" id="clearProfile" class="secondary-button">Clear profile</button><span id="profileStatus" class="demo-note" role="status">No profile saved yet.</span></div>
+</section>
 <section class="demo-panel">
 <h2>Chat with the demo employee</h2>
 <p class="demo-note">Try one of the examples or type your own instruction. This chat is connected to the Digital Business AI Brain. It can prepare responses and drafts; it does not send messages or publish campaigns.</p>
