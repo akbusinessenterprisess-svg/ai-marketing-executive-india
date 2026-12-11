@@ -47,7 +47,7 @@
 <button type="button" data-prompt="Prepare my daily business report.">Daily report</button>
 </div>
 <div id="chatLog" class="chat-log" aria-live="polite"><div class="bubble bot">Hello! I'm your AI Business Executive. I can help with Sales, Marketing, Customer Care and Business Management. What would you like me to work on?</div></div>
-<form id="chatForm" class="chat-form"><input id="chatInput" maxlength="1000" placeholder="Give your AI employee an instruction…" required><button id="sendButton" type="button">Send instruction</button></form><p id="chatStatus" class="demo-note" role="status">Loading chat…</p>
+<form id="chatForm" class="chat-form"><input id="chatInput" maxlength="1000" placeholder="Give your AI employee an instruction…" required><button id="sendButton" type="submit">Send instruction</button></form><p id="chatStatus" class="demo-note" role="status">Loading chat…</p>
 </section>
 <section class="demo-panel">
 <h2>What this preview can and cannot do</h2>
@@ -61,105 +61,49 @@
 </main>
 <script>
 (() => {
-  const API_URL = "https://digital-business-ai-brain.akbusinessenterprisess.workers.dev/";
-  const log = document.getElementById("chatLog");
-  const form = document.getElementById("chatForm");
-  const input = document.getElementById("chatInput");
-  const sendButton = document.getElementById("sendButton");
-  const status = document.getElementById("chatStatus");
-  const profileStatus = document.getElementById("profileStatus");
-  const profileKeys = ["bpName","bpIndustry","bpLocation","bpCustomers","bpOffer","bpUSP","bpPrices","bpLanguage"];
-  const profileStorageKey = "dbait-demo-business-profile-v1";
-
-  function getProfile() {
-    return { businessName: document.getElementById("bpName").value.trim(), industry: document.getElementById("bpIndustry").value.trim(), location: document.getElementById("bpLocation").value.trim(), idealCustomers: document.getElementById("bpCustomers").value.trim(), productsAndServices: document.getElementById("bpOffer").value.trim(), uniqueSellingPoint: document.getElementById("bpUSP").value.trim(), priceRange: document.getElementById("bpPrices").value.trim(), responseLanguage: document.getElementById("bpLanguage").value };
-  }
-  function loadProfile() {
-    try { const saved = JSON.parse(localStorage.getItem(profileStorageKey) || "{}"); profileKeys.forEach(id => { const key = id.slice(2); const map = {Name:"businessName",Industry:"industry",Location:"location",Customers:"idealCustomers",Offer:"productsAndServices",USP:"uniqueSellingPoint",Prices:"priceRange",Language:"responseLanguage"}; const el=document.getElementById(id); if(saved[map[key]] !== undefined) el.value=saved[map[key]]; }); profileStatus.textContent = saved.businessName ? "Profile loaded from this browser." : "No profile saved yet."; } catch (_) { profileStatus.textContent = "Could not load the saved profile."; }
-  }
-  document.getElementById("saveProfile").addEventListener("click", () => { const profile=getProfile(); try { localStorage.setItem(profileStorageKey, JSON.stringify(profile)); profileStatus.textContent = profile.businessName ? "Business profile saved in this browser." : "Profile saved. Add a business name for better results."; } catch (_) { profileStatus.textContent = "Could not save profile. Check browser storage settings."; } });
-  document.getElementById("clearProfile").addEventListener("click", () => { try { localStorage.removeItem(profileStorageKey); profileKeys.forEach(id => { const el=document.getElementById(id); el.value = id === "bpLanguage" ? "Match my message" : ""; }); profileStatus.textContent = "Saved profile cleared from this browser."; } catch (_) { profileStatus.textContent = "Could not clear the saved profile."; } });
-  loadProfile();
-
-  if (!log || !form || !input || !sendButton || !status) {
-    if (status) status.textContent = "Chat setup error: a required page element is missing. Please refresh.";
-    return;
-  }
-  status.textContent = "Chat ready. Type a message and press Send instruction.";
-
-  function add(text, who) {
-    const d = document.createElement("div");
-    d.className = "bubble " + who;
-    d.textContent = text;
-    log.appendChild(d);
-    log.scrollTop = log.scrollHeight;
-    return d;
-  }
-
-  async function askAI(message) {
-    const pending = add("Thinking…", "bot");
-    sendButton.disabled = true;
-    sendButton.textContent = "Please wait…";
-    input.disabled = true;
-    status.textContent = "Connecting to the AI service…";
+  const status = document.getElementById('chatStatus');
+  const log = document.getElementById('chatLog');
+  const form = document.getElementById('chatForm');
+  const input = document.getElementById('chatInput');
+  const sendButton = document.getElementById('sendButton');
+  const API_URL = 'https://digital-business-ai-brain.akbusinessenterprisess.workers.dev/';
+  const profileKeys = ['bpName','bpIndustry','bpLocation','bpCustomers','bpOffer','bpUSP','bpPrices','bpLanguage'];
+  const storageKey = 'dbait-demo-business-profile-v1';
+  const getProfile = () => ({ businessName:document.getElementById('bpName').value.trim(), industry:document.getElementById('bpIndustry').value, location:document.getElementById('bpLocation').value, idealCustomers:document.getElementById('bpCustomers').value, productsAndServices:document.getElementById('bpOffer').value, uniqueSellingPoint:document.getElementById('bpUSP').value, priceRange:document.getElementById('bpPrices').value, responseLanguage:document.getElementById('bpLanguage').value });
+  const add = (message, who) => { const item=document.createElement('div'); item.className='bubble '+who; item.textContent=message; log.appendChild(item); log.scrollTop=log.scrollHeight; return item; };
+  try {
+    if (!status || !log || !form || !input || !sendButton) throw new Error('A required chat element is missing.');
     try {
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: message + (getProfile().responseLanguage !== "Match my message" ? "\\nPlease respond in " + getProfile().responseLanguage + "." : ""), businessProfile: JSON.stringify(getProfile()) })
-      });
-      let data;
-      try { data = await response.json(); }
-      catch (_) { throw new Error("The AI service returned an unreadable response (HTTP " + response.status + ")."); }
-      if (!response.ok) throw new Error(data.error || ("AI service error (HTTP " + response.status + ")."));
-      if (!data.reply || typeof data.reply !== "string") throw new Error("The AI service returned no answer.");
-      pending.textContent = data.reply;
-      status.textContent = "Connected. AI response received.";
-    } catch (error) {
-      pending.textContent = "AI connection error: " + (error.message || "Please try again.");
-      status.textContent = "The request failed. The error is shown in the chat above.";
-    } finally {
-      sendButton.disabled = false;
-      sendButton.textContent = "Send instruction";
-      input.disabled = false;
-      input.focus();
+      const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');
+      const map={bpName:'businessName',bpIndustry:'industry',bpLocation:'location',bpCustomers:'idealCustomers',bpOffer:'productsAndServices',bpUSP:'uniqueSellingPoint',bpPrices:'priceRange',bpLanguage:'responseLanguage'};
+      profileKeys.forEach(id=>{ if(saved[map[id]]!==undefined) document.getElementById(id).value=saved[map[id]]; });
+      document.getElementById('profileStatus').textContent=saved.businessName?'Profile loaded from this browser.':'No profile saved yet.';
+    } catch(e) { document.getElementById('profileStatus').textContent='Browser profile storage is unavailable.'; }
+    document.getElementById('saveProfile').addEventListener('click',()=>{ try { localStorage.setItem(storageKey,JSON.stringify(getProfile())); document.getElementById('profileStatus').textContent='Business profile saved in this browser.'; } catch(e) { document.getElementById('profileStatus').textContent='Could not save profile: '+e.message; } });
+    document.getElementById('clearProfile').addEventListener('click',()=>{ try { localStorage.removeItem(storageKey); profileKeys.forEach(id=>{document.getElementById(id).value=id==='bpLanguage'?'Match my message':'';}); document.getElementById('profileStatus').textContent='Saved profile cleared.'; } catch(e) { document.getElementById('profileStatus').textContent='Could not clear profile.'; } });
+    status.textContent='Chat ready. Type a message and press Send instruction.';
+    let busy=false;
+    async function sendMessage(messageOverride) {
+      if(busy) return;
+      const message=(messageOverride || input.value).trim();
+      if(!message){status.textContent='Please type a message first.';input.focus();return;}
+      add(message,'user'); input.value=''; busy=true; sendButton.disabled=true; sendButton.textContent='Please wait…'; input.disabled=true;
+      const pending=add('Thinking…','bot'); status.textContent='Connecting to the AI service…';
+      try {
+        const profile=getProfile();
+        const prompt=message+(profile.responseLanguage && profile.responseLanguage!=='Match my message'?'\nPlease respond in '+profile.responseLanguage+'.':'');
+        const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt,businessProfile:JSON.stringify(profile)})});
+        const raw=await response.text(); let data; try { data=JSON.parse(raw); } catch(e) { throw new Error('AI service returned an invalid response (HTTP '+response.status+').'); }
+        if(!response.ok) throw new Error(data.error || 'AI service error (HTTP '+response.status+').');
+        if(typeof data.reply!=='string' || !data.reply.trim()) throw new Error('AI service returned an empty answer.');
+        pending.textContent=data.reply; status.textContent='Connected. AI response received.';
+      } catch(e) { pending.textContent='AI connection error: '+(e.message||'Please try again.'); status.textContent='The request failed. See the error in the chat.'; }
+      finally { busy=false; sendButton.disabled=false; sendButton.textContent='Send instruction'; input.disabled=false; input.focus(); }
     }
-  }
-
-  function sendMessage() {
-    if (sendButton.disabled) return;
-    const message = input.value.trim();
-    if (!message) {
-      status.textContent = "Please type a message first.";
-      input.focus();
-      return;
-    }
-    add(message, "user");
-    input.value = "";
-    askAI(message);
-  }
-
-  sendButton.addEventListener("click", sendMessage);
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    sendMessage();
-  });
-  input.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      sendMessage();
-    }
-  });
-  document.querySelectorAll("[data-prompt]").forEach(button => {
-    button.addEventListener("click", () => {
-      if (sendButton.disabled) return;
-      input.value = button.dataset.prompt || "";
-      sendMessage();
-    });
-  });
-  window.addEventListener("error", event => {
-    status.textContent = "Page script error: " + (event.message || "Unknown JavaScript error");
-  });
+    form.addEventListener('submit',event=>{event.preventDefault();sendMessage();});
+    document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>sendMessage(button.dataset.prompt||'')));
+    window.addEventListener('error',event=>{status.textContent='Page script error: '+(event.message||'Unknown JavaScript error');});
+  } catch(e) { if(status) status.textContent='Chat startup error: '+(e.message||'Unknown error'); console.error(e); }
 })();
 </script>
 </body></html>
