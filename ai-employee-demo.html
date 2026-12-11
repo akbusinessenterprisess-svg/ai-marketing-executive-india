@@ -12,7 +12,7 @@
 <header class="sales-header"><a class="sales-brand" href="index.html">DIGITAL BUSINESS AI TECHNOLOGIES<span>Your Business. Powered by AI.</span></a><nav><a href="index.html#plans">Plans</a><a href="index.html#enquiry">Request demo</a></nav></header>
 <main class="demo-wrap">
 <section class="demo-head">
-<span class="demo-tag">INTERACTIVE PRODUCT PREVIEW — SIMULATED</span>
+<span class="demo-tag">LIVE AI BUSINESS EXECUTIVE</span>
 <h1>Meet your AI Business Executive</h1>
 <p>One AI employee with four integrated capabilities. Ask it to help with sales, marketing, customer care or business management.</p>
 <div class="demo-grid">
@@ -24,7 +24,7 @@
 </section>
 <section class="demo-panel">
 <h2>Chat with the demo employee</h2>
-<p class="demo-note">Try one of the examples or type your own instruction. This preview uses sample responses in your browser; it is not connected to a live AI model, customer database, email, WhatsApp or advertising account.</p>
+<p class="demo-note">Try one of the examples or type your own instruction. This chat is connected to the Digital Business AI Brain. It can prepare responses and drafts; it does not send messages or publish campaigns.</p>
 <div class="quick">
 <button type="button" data-prompt="Create a marketing campaign for my business.">Create a campaign</button>
 <button type="button" data-prompt="A customer asks for our prices. Help me reply.">Reply to a customer</button>
@@ -37,7 +37,7 @@
 <section class="demo-panel">
 <h2>What this preview can and cannot do</h2>
 <ul class="action-log">
-<li><b>Demonstrates:</b> example conversations, task classification, sample marketing drafts, customer replies and manager-style summaries.</li>
+<li><b>Demonstrates:</b> Live AI responses through the Digital Business AI Brain.</li>
 <li><b>Not yet connected:</b> live AI reasoning, automatic prospect discovery, external messaging, campaign publishing, payments and production task automation.</li>
 <li><b>Owner control:</b> in the final product, external actions such as bulk messaging, campaign publishing and spending require configured permissions and approvals.</li>
 </ul>
@@ -45,16 +45,72 @@
 </section>
 </main>
 <script>
-const log=document.getElementById("chatLog"),form=document.getElementById("chatForm"),input=document.getElementById("chatInput");
-function add(text,who){const d=document.createElement("div");d.className="bubble "+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;}
-function respond(q){const s=q.toLowerCase();let answer;
-if(/market|advert|campaign|promot|social|post/.test(s)){answer="MARKETING MODE\n\nI can prepare a campaign brief.\n\nSuggested campaign: Introduce your business and its main customer benefit.\nAudience: Define location, industry and customer needs.\nContent: Prepare one social post, one short promotional message and one follow-up draft.\nNext step: Please provide your service, offer, target location and preferred language.\n\nStatus: Draft only — nothing has been published or sent.";}
-else if(/customer|complaint|reply|support|price|cost|enquir/.test(s)){answer="CUSTOMER CARE MODE\n\nI can prepare a helpful response using your approved business information.\n\nSample reply: Thank you for contacting us. I'd be happy to help. Could you share which service or product you're interested in so I can provide the correct details?\n\nPlease add your verified prices, policies and service details before using a real customer reply. No message has been sent.";}
-else if(/lead|sales|prospect|buyer|client|customer/.test(s)){answer="SALES MODE\n\nRecommended workflow:\n1. Define your ideal customer and service area.\n2. Identify prospects only from permitted sources.\n3. Record source and contact permissions.\n4. Qualify interest and requirements.\n5. Prepare a personalised follow-up.\n\nStatus: Plan prepared — no live prospect search or outreach has occurred.";}
-else if(/report|today|daily|manage|plan|priority|task/.test(s)){answer="BUSINESS MANAGEMENT MODE\n\nToday's suggested priorities:\n1. Respond to new customer enquiries.\n2. Follow up with interested prospects who can lawfully be contacted.\n3. Review and approve marketing drafts.\n4. Update lead and customer records.\n5. Review results and unresolved issues.\n\nOwner approvals: Required before paid activity, bulk promotions, publishing or financial commitments.";}
-else{answer="I understand your instruction: “"+q+"”\n\nI can route this to Sales, Marketing, Customer Care or Business Management. Please add your business type, goal and any relevant product or service details so I can prepare a more specific sample response.\n\nThis is a simulated preview, not a live AI execution.";}
-add(answer,"bot");}
-form.addEventListener("submit",e=>{e.preventDefault();const q=input.value.trim();if(!q)return;add(q,"user");input.value="";respond(q);});
-document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{const q=b.dataset.prompt;add(q,"user");respond(q);}));
+const API_URL = "https://digital-business-ai-brain.akbusinessenterprisess.workers.dev/";
+const log = document.getElementById("chatLog");
+const form = document.getElementById("chatForm");
+const input = document.getElementById("chatInput");
+const sendButton = form.querySelector('button[type="submit"]');
+
+function add(text, who) {
+  const d = document.createElement("div");
+  d.className = "bubble " + who;
+  d.textContent = text;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+  return d;
+}
+
+async function askAI(message) {
+  const pending = add("Thinking…", "bot");
+  sendButton.disabled = true;
+  sendButton.textContent = "Please wait…";
+  input.disabled = true;
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    });
+    let data;
+    try { data = await response.json(); }
+    catch (_) { throw new Error("The AI service returned an unreadable response."); }
+
+    if (!response.ok) {
+      throw new Error(data.error || ("AI service error (" + response.status + ")."));
+    }
+    if (!data.reply || typeof data.reply !== "string") {
+      throw new Error("The AI service returned no answer. Please try again.");
+    }
+    pending.textContent = data.reply;
+  } catch (error) {
+    pending.textContent = "I couldn't reach the AI service. " +
+      (error.message || "Please check your connection and try again.");
+  } finally {
+    sendButton.disabled = false;
+    sendButton.textContent = "Send instruction";
+    input.disabled = false;
+    input.focus();
+  }
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const message = input.value.trim();
+  if (!message) return;
+  add(message, "user");
+  input.value = "";
+  askAI(message);
+});
+
+document.querySelectorAll("[data-prompt]").forEach(button => {
+  button.addEventListener("click", () => {
+    if (sendButton.disabled) return;
+    const message = button.dataset.prompt || "";
+    if (!message) return;
+    add(message, "user");
+    askAI(message);
+  });
+});
 </script>
 </body></html>
