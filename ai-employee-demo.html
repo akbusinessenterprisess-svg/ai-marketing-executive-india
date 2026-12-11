@@ -32,7 +32,7 @@
 <button type="button" data-prompt="Prepare my daily business report.">Daily report</button>
 </div>
 <div id="chatLog" class="chat-log" aria-live="polite"><div class="bubble bot">Hello! I'm your AI Business Executive. I can help with Sales, Marketing, Customer Care and Business Management. What would you like me to work on?</div></div>
-<form id="chatForm" class="chat-form"><input id="chatInput" maxlength="1000" placeholder="Give your AI employee an instruction…" required><button type="submit">Send instruction</button></form>
+<form id="chatForm" class="chat-form"><input id="chatInput" maxlength="1000" placeholder="Give your AI employee an instruction…" required><button id="sendButton" type="button">Send instruction</button></form><p id="chatStatus" class="demo-note" role="status">Loading chat…</p>
 </section>
 <section class="demo-panel">
 <h2>What this preview can and cannot do</h2>
@@ -45,72 +45,93 @@
 </section>
 </main>
 <script>
-const API_URL = "https://digital-business-ai-brain.akbusinessenterprisess.workers.dev/";
-const log = document.getElementById("chatLog");
-const form = document.getElementById("chatForm");
-const input = document.getElementById("chatInput");
-const sendButton = form.querySelector('button[type="submit"]');
+(() => {
+  const API_URL = "https://digital-business-ai-brain.akbusinessenterprisess.workers.dev/";
+  const log = document.getElementById("chatLog");
+  const form = document.getElementById("chatForm");
+  const input = document.getElementById("chatInput");
+  const sendButton = document.getElementById("sendButton");
+  const status = document.getElementById("chatStatus");
 
-function add(text, who) {
-  const d = document.createElement("div");
-  d.className = "bubble " + who;
-  d.textContent = text;
-  log.appendChild(d);
-  log.scrollTop = log.scrollHeight;
-  return d;
-}
-
-async function askAI(message) {
-  const pending = add("Thinking…", "bot");
-  sendButton.disabled = true;
-  sendButton.textContent = "Please wait…";
-  input.disabled = true;
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message })
-    });
-    let data;
-    try { data = await response.json(); }
-    catch (_) { throw new Error("The AI service returned an unreadable response."); }
-
-    if (!response.ok) {
-      throw new Error(data.error || ("AI service error (" + response.status + ")."));
-    }
-    if (!data.reply || typeof data.reply !== "string") {
-      throw new Error("The AI service returned no answer. Please try again.");
-    }
-    pending.textContent = data.reply;
-  } catch (error) {
-    pending.textContent = "I couldn't reach the AI service. " +
-      (error.message || "Please check your connection and try again.");
-  } finally {
-    sendButton.disabled = false;
-    sendButton.textContent = "Send instruction";
-    input.disabled = false;
-    input.focus();
+  if (!log || !form || !input || !sendButton || !status) {
+    if (status) status.textContent = "Chat setup error: a required page element is missing. Please refresh.";
+    return;
   }
-}
+  status.textContent = "Chat ready. Type a message and press Send instruction.";
 
-form.addEventListener("submit", event => {
-  event.preventDefault();
-  const message = input.value.trim();
-  if (!message) return;
-  add(message, "user");
-  input.value = "";
-  askAI(message);
-});
+  function add(text, who) {
+    const d = document.createElement("div");
+    d.className = "bubble " + who;
+    d.textContent = text;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+    return d;
+  }
 
-document.querySelectorAll("[data-prompt]").forEach(button => {
-  button.addEventListener("click", () => {
+  async function askAI(message) {
+    const pending = add("Thinking…", "bot");
+    sendButton.disabled = true;
+    sendButton.textContent = "Please wait…";
+    input.disabled = true;
+    status.textContent = "Connecting to the AI service…";
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      });
+      let data;
+      try { data = await response.json(); }
+      catch (_) { throw new Error("The AI service returned an unreadable response (HTTP " + response.status + ")."); }
+      if (!response.ok) throw new Error(data.error || ("AI service error (HTTP " + response.status + ")."));
+      if (!data.reply || typeof data.reply !== "string") throw new Error("The AI service returned no answer.");
+      pending.textContent = data.reply;
+      status.textContent = "Connected. AI response received.";
+    } catch (error) {
+      pending.textContent = "AI connection error: " + (error.message || "Please try again.");
+      status.textContent = "The request failed. The error is shown in the chat above.";
+    } finally {
+      sendButton.disabled = false;
+      sendButton.textContent = "Send instruction";
+      input.disabled = false;
+      input.focus();
+    }
+  }
+
+  function sendMessage() {
     if (sendButton.disabled) return;
-    const message = button.dataset.prompt || "";
-    if (!message) return;
+    const message = input.value.trim();
+    if (!message) {
+      status.textContent = "Please type a message first.";
+      input.focus();
+      return;
+    }
     add(message, "user");
+    input.value = "";
     askAI(message);
+  }
+
+  sendButton.addEventListener("click", sendMessage);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    sendMessage();
   });
-});
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      sendMessage();
+    }
+  });
+  document.querySelectorAll("[data-prompt]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (sendButton.disabled) return;
+      input.value = button.dataset.prompt || "";
+      sendMessage();
+    });
+  });
+  window.addEventListener("error", event => {
+    status.textContent = "Page script error: " + (event.message || "Unknown JavaScript error");
+  });
+})();
 </script>
 </body></html>
