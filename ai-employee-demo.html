@@ -93,7 +93,7 @@
       const response = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: message + (getProfile().responseLanguage !== "Match my message" ? "\\nPlease respond in " + getProfile().responseLanguage + "." : ""), businessProfile: getProfile() })
+        body: JSON.stringify({ message: message + (getProfile().responseLanguage !== "Match my message" ? "\\nPlease respond in " + getProfile().responseLanguage + "." : ""), businessProfile: JSON.stringify(getProfile()) })
       });
       let data;
       try { data = await response.json(); }
