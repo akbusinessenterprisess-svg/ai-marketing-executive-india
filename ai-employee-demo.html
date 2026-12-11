@@ -47,7 +47,7 @@
 <button type="button" data-prompt="Prepare my daily business report.">Daily report</button>
 </div>
 <div id="chatLog" class="chat-log" aria-live="polite"><div class="bubble bot">Hello! I'm your AI Business Executive. I can help with Sales, Marketing, Customer Care and Business Management. What would you like me to work on?</div></div>
-<form id="chatForm" class="chat-form"><input id="chatInput" maxlength="1000" placeholder="Give your AI employee an instruction…" required><button id="sendButton" type="submit">Send instruction</button></form><p id="chatStatus" class="demo-note" role="status">Loading chat…</p>
+<form id="chatForm" class="chat-form"><input id="chatInput" maxlength="1000" placeholder="Give your AI employee an instruction…" required><button id="sendButton" type="button">Send instruction</button></form><p id="chatStatus" class="demo-note" role="status">Loading chat…</p>
 </section>
 <section class="demo-panel">
 <h2>What this preview can and cannot do</h2>
@@ -100,6 +100,7 @@
       } catch(e) { pending.textContent='AI connection error: '+(e.message||'Please try again.'); status.textContent='The request failed. See the error in the chat.'; }
       finally { busy=false; sendButton.disabled=false; sendButton.textContent='Send instruction'; input.disabled=false; input.focus(); }
     }
+    sendButton.addEventListener('click',()=>sendMessage());
     form.addEventListener('submit',event=>{event.preventDefault();sendMessage();});
     document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>sendMessage(button.dataset.prompt||'')));
     window.addEventListener('error',event=>{status.textContent='Page script error: '+(event.message||'Unknown JavaScript error');});
