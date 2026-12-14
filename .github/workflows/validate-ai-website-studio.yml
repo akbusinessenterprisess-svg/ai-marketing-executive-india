@@ -34,6 +34,7 @@ jobs:
           node --input-type=module --check < website-builder/builder.js
           node --input-type=module --check < website-builder/site.js
           node --input-type=module --check < website-builder/ai-studio.js
+          node --input-type=module --check < website-builder/demo.js
       - name: Validate Firebase JSON configuration
         run: |
           node -e "JSON.parse(require('fs').readFileSync('firebase.json','utf8'))"
