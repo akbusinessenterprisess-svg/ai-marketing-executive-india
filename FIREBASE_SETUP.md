@@ -32,3 +32,12 @@ The browser app now initializes Firebase Authentication and Realtime Database fr
 ## Firebase web configuration
 
 The Firebase web configuration is in `firebase.js`. Firebase web API keys identify the project and are not service-account secrets. Restrict the key to the required APIs and actual website referrers in Google Cloud once the final hosting domain is known. Never publish service-account JSON or private server credentials.
+
+
+## Website Builder Firebase setup
+
+The Website Builder module also uses the same Realtime Database and Firebase Storage project. Publish the latest root `database.rules.json` to Realtime Database → Rules. Its `websiteSites` branch allows public reads only after publication and owner reads/writes for drafts; subscription status is owner-readable and cannot be changed by browser clients.
+
+Storage rules are in `website-builder/storage.rules`. The root `firebase.json` now references this rules file. Confirm Storage is enabled and publish the rules before testing image uploads. The module accepts public website images only (JPG/PNG/WebP, under 5 MB per file). Do not upload private documents.
+
+The protected subscription admin callables are in `functions/index.js`. They require the existing Super Admin bootstrap, App Check, deployed Functions and an active Firebase billing configuration. They have not been deployed by a GitHub Pages push. Follow `website-builder/ADMIN_SETUP.md` before using the admin screen.
