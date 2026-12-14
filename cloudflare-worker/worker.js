@@ -64,7 +64,7 @@ function json(data, status, origin) {
 
 async function verifyPlatformOwner(request, env) {
   const header = request.headers.get("Authorization") || "";
-  const match = header.match(/^Bearer\\s+(.+)$/i);
+  const match = header.match(/^Bearer\s+(.+)$/i);
   if (!match || !env.FIREBASE_WEB_API_KEY) return false;
   try {
     const response = await fetch(
