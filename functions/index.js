@@ -268,3 +268,129 @@ exports.activateWebsiteSubscription = onCall(
     return { success: true, uid, status: "active", expiresAt };
   }
 );
+
+
+// Website drafts are written only through this callable. This prevents a
+// customer from changing ownerUid or published directly from the browser.
+function requireSignedIn(request) {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Sign in first.");
+  return request.auth.uid;
+}
+
+function cleanWebsiteInput(data) {
+  const text = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+  const slug = text(data.slug, 45);
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    throw new HttpsError("invalid-argument", "Enter a valid website address.");
+  }
+  const services = Array.isArray(data.services)
+    ? data.services.slice(0, 30).map(item => text(item, 180)).filter(Boolean)
+    : [];
+  return {
+    slug,
+    businessName: text(data.businessName, 70),
+    tagline: text(data.tagline, 120),
+    about: text(data.about, 1500),
+    phone: text(data.phone, 20),
+    whatsapp: text(data.whatsapp, 20),
+    contactEmail: text(data.contactEmail, 120),
+    address: text(data.address, 250),
+    services,
+    logoUrl: text(data.logoUrl, 1500),
+    coverUrl: text(data.coverUrl, 1500)
+  };
+}
+
+exports.saveWebsiteDraft = onCall(
+  { enforceAppCheck: true },
+  async (request) => {
+    const uid = requireSignedIn(request);
+    const data = cleanWebsiteInput(request.data || {});
+    if (data.businessName.length < 2) {
+      throw new HttpsError("invalid-argument", "Enter a business name.");
+    }
+    const db = getDatabase(PROJECT_DATABASE_URL);
+    const siteRef = db.ref("websiteSites/" + data.slug);
+    const existing = await siteRef.get();
+    if (existing.exists() && existing.val().ownerUid !== uid) {
+      throw new HttpsError("already-exists", "That website address is already taken.");
+    }
+    const userSitesRef = db.ref("websiteBuilderUsers/" + uid + "/sites");
+    const userSites = await userSitesRef.get();
+    const siteMap = userSites.val() || {};
+    if (!existing.exists() && Object.keys(siteMap).length >= 1) {
+      throw new HttpsError("resource-exhausted", "The starter plan includes one website per customer.");
+    }
+    const now = Date.now();
+    const previous = existing.val() || {};
+    const site = {
+      ...data,
+      ownerUid: uid,
+      createdAt: previous.createdAt || now,
+      updatedAt: now,
+      published: previous.published === true,
+      publishedAt: previous.publishedAt || null
+    };
+    await db.ref().update({
+      ["websiteSites/" + data.slug]: site,
+      ["websiteBuilderUsers/" + uid + "/sites/" + data.slug]: {
+        name: data.businessName,
+        updatedAt: now
+      }
+    });
+    return { success: true, slug: data.slug, published: site.published };
+  }
+);
+
+exports.publishWebsite = onCall(
+  { enforceAppCheck: true },
+  async (request) => {
+    const uid = requireSignedIn(request);
+    const slug = String(request.data?.slug || "").trim();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      throw new HttpsError("invalid-argument", "Invalid website address.");
+    }
+    const db = getDatabase(PROJECT_DATABASE_URL);
+    const [siteSnap, subscriptionSnap] = await Promise.all([
+      db.ref("websiteSites/" + slug).get(),
+      db.ref("websiteSubscriptions/" + uid).get()
+    ]);
+    if (!siteSnap.exists() || siteSnap.val().ownerUid !== uid) {
+      throw new HttpsError("permission-denied", "You do not own this website.");
+    }
+    const subscription = subscriptionSnap.val() || {};
+    if (subscription.status !== "active" || Number(subscription.expiresAt) <= Date.now()) {
+      throw new HttpsError("failed-precondition", "An active subscription is required to publish.");
+    }
+    const now = Date.now();
+    await db.ref("websiteSites/" + slug).update({
+      published: true,
+      publishedAt: now,
+      updatedAt: now
+    });
+    return { success: true, slug, published: true };
+  }
+);
+
+// Public read endpoint checks the subscription expiry on every website visit.
+// This avoids relying on browser-side checks or scheduled billing jobs.
+exports.getPublishedWebsite = onCall(
+  async (request) => {
+    const slug = String(request.data?.slug || "").trim();
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      throw new HttpsError("invalid-argument", "Invalid website address.");
+    }
+    const db = getDatabase(PROJECT_DATABASE_URL);
+    const siteSnap = await db.ref("websiteSites/" + slug).get();
+    if (!siteSnap.exists() || siteSnap.val().published !== true) {
+      throw new HttpsError("not-found", "This website is not available.");
+    }
+    const site = siteSnap.val();
+    const subscriptionSnap = await db.ref("websiteSubscriptions/" + site.ownerUid).get();
+    const subscription = subscriptionSnap.val() || {};
+    if (subscription.status !== "active" || Number(subscription.expiresAt) <= Date.now()) {
+      throw new HttpsError("not-found", "This website subscription has expired.");
+    }
+    return { website: site };
+  }
+);
