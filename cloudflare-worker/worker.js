@@ -204,6 +204,7 @@ function validateWebsite(value, businessProfile) {
   if (services.length < 3) throw new Error("Website draft needs at least three valid services.");
 
   const profile = businessProfile || "";
+  const suppliedName = profile.split("\n").find(line => line.startsWith("Business:"))?.slice(9).trim() || "";
   const suppliedPhone = (profile.match(/Phone\/WhatsApp:\s*([^\n]*)/i) || [])[1] || "";
   const suppliedEmail = (profile.match(/Email:\s*([^\n]*)/i) || [])[1] || "";
   const suppliedLocation = (profile.match(/Location:\s*([^\n]*)/i) || [])[1] || "";
@@ -212,7 +213,7 @@ function validateWebsite(value, businessProfile) {
     typeof input === "string" && /^#[0-9a-fA-F]{6}$/.test(input) ? input : fallback;
 
   return {
-    businessName: cleanText(value.businessName, 120),
+    businessName: cleanText(suppliedName, 120) || cleanText(value.businessName, 120),
     tagline: cleanText(value.tagline, 180),
     heroTitle: cleanText(value.heroTitle, 180),
     heroText: cleanText(value.heroText, 500),
