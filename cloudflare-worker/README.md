@@ -13,12 +13,12 @@ This folder contains a complete replacement Worker entry point at `cloudflare-wo
 ## Deploy carefully
 
 1. Open the Cloudflare dashboard and select the existing `digital-business-ai-brain` Worker.
-2. Keep the existing `GEMINI_API_KEY` secret binding. Do not paste the key into source code.
-3. Replace the Worker script with the contents of `cloudflare-worker/worker.js`.
-4. Save and deploy only when you are ready to enable website generation.
-5. Test the GET health endpoint.
-6. Test normal chat with a small message and confirm the response still contains `reply`.
-7. Test website mode from the owner-only Studio page. A successful response contains `website` and `mode: "website"`.
+2. Keep the existing `GEMINI_API_KEY` secret binding. Do not paste the key into source code.\n3. Add a Worker environment variable named `FIREBASE_WEB_API_KEY` using the Web API key from the same Firebase project. This is the project's public Firebase API key, not a service-account credential. The Worker uses Firebase Auth's `accounts:lookup` endpoint to validate the ID token and checks the `super_admin` / `platformOwner` custom claims.\n4. Keep `FIREBASE_WEB_API_KEY` scoped to this Worker environment. Do not add a service-account private key to the Worker.
+5. Replace the Worker script with the contents of `cloudflare-worker/worker.js`.
+6. Save and deploy only when you are ready to enable website generation.
+7. Test the GET health endpoint.
+8. Test normal chat with a small message and confirm the response still contains `reply`.
+9. Test website mode from the owner-only Studio page. A successful response contains `website` and `mode: "website"`.
 
 ## Important
 
