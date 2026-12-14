@@ -64,25 +64,26 @@ function json(data, status, origin) {
 
 async function verifyPlatformOwner(request, env) {
   const header = request.headers.get("Authorization") || "";
-  const match = header.match(/^Bearer\s+(.+)$/i);
-  if (!match || !env.FIREBASE_WEB_API_KEY) return false;
+  const match = header.match(/^Bearer\\s+(.+)$/i);
+  if (!match) return false;
+
+  // Let Firebase Authentication + Admin SDK verify the ID token and custom
+  // claims. accounts:lookup does not provide a dependable custom-claims check.
   try {
     const response = await fetch(
-      "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" +
-        encodeURIComponent(env.FIREBASE_WEB_API_KEY),
+      "https://us-central1-ai-marketing-executive-india.cloudfunctions.net/verifyWebsiteStudioOwner",
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken: match[1] })
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + match[1]
+        },
+        body: JSON.stringify({ data: {} })
       }
     );
     if (!response.ok) return false;
-    const data = await response.json();
-    const user = data.users?.[0];
-    if (!user) return false;
-    let claims = {};
-    try { claims = JSON.parse(user.customAttributes || "{}"); } catch { return false; }
-    return claims.role === "super_admin" && claims.platformOwner === true;
+    const result = await response.json();
+    return result.result?.authorized === true;
   } catch {
     return false;
   }
