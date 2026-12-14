@@ -34,13 +34,13 @@ The Worker must support the new mode and return JSON in this shape:
 }
 ```
 
-The current production Worker supplied by the owner is chat-only. This UI deliberately reports a clear error until the Worker is upgraded to support `mode: "website"`. Do not replace the production Worker with an unreviewed script; preserve its existing chat mode and Gemini fallback.
+The current production Worker supplied by the owner is chat-only. A compatible replacement script has now been added at `cloudflare-worker/worker.js`; deployment is a separate manual Cloudflare step and has not been performed. The replacement preserves chat mode and Gemini fallback while adding validated `mode: "website"` output. See `cloudflare-worker/README.md` before deploying.
 
 ## Current limitations (intentional)
 
 - Generated preview is held in browser memory only.
 - No client-shareable demo URL, customer approval workflow, payment confirmation, publishing, subscription renewal, or expiry automation is enabled by this first UI increment.
 - The preview is sandboxed and uses escaped text; AI output is never inserted as executable HTML.
-- No Firebase billing upgrade or paid service has been enabled.
+- The Worker does not yet verify Firebase ID tokens server-side; browser-side owner checks alone are not sufficient for a public endpoint. Add server-side owner verification before commercial launch.\n- No Firebase billing upgrade or paid service has been enabled.
 
 Before commercial launch, secure publication must be moved to a trusted backend. Existing client-writable RTDB rules allow a site owner to set `published`, so do not treat the current browser-side publish control as a production security boundary.
