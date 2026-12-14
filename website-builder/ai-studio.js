@@ -65,7 +65,7 @@ $("businessForm").addEventListener("submit", async (event) => {
   try {
     const response = await fetch(WORKER_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + await user.getIdToken() },
       body: JSON.stringify(payload)
     });
     if (!response.ok) throw new Error("AI service returned HTTP " + response.status);
