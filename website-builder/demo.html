@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Website Demo Review</title>
+  <link rel="stylesheet" href="site.css">
+  <style>
+    .review{max-width:850px;margin:24px auto;padding:20px;background:#fff;border:1px solid #e5eaf2;border-radius:14px}
+    .review textarea{width:100%;min-height:90px;padding:12px;border:1px solid #ccd4e0;border-radius:8px;font:inherit}
+    .review button{padding:12px 18px;border:0;border-radius:8px;background:#172554;color:#fff;font-weight:700;cursor:pointer;margin:8px 8px 0 0}
+    .review button.secondary{background:#e7ecf5;color:#172033}
+    .review button:disabled{opacity:.55;cursor:not-allowed}
+    .status{padding:10px 12px;background:#eef2ff;border-radius:8px;margin:12px 0}
+    .error{color:#a21b1b}
+    .hero-demo{padding:54px 7%;color:white}
+    .demo-content{max-width:1000px;margin:auto;padding:30px 22px}
+    .demo-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    .demo-card{padding:18px;background:#f1f4fa;border-radius:10px}
+  </style>
+</head>
+<body>
+  <header class="site-head"><a href="../index.html">Digital Business AI Technologies</a><span>Customer website demo</span></header>
+  <main>
+    <div id="demoLoading" class="review">Loading your website demo…</div>
+    <div id="demoError" class="review error" hidden></div>
+    <div id="demoWebsite" hidden></div>
+    <section id="reviewPanel" class="review" hidden>
+      <h2>Review this website</h2>
+      <p id="reviewStatus" class="status">Please review the website above.</p>
+      <label for="feedback">If you need changes, tell us what to update:</label>
+      <textarea id="feedback" maxlength="1000" placeholder="Describe any text, service, colour or contact detail changes…"></textarea>
+      <div>
+        <button id="approveDemo">Approve website</button>
+        <button id="requestChanges" class="secondary">Request changes</button>
+      </div>
+      <p id="reviewMessage" aria-live="polite"></p>
+      <small>This is a review demo. It is not yet a live website. Publishing starts after approval and payment confirmation.</small>
+    </section>
+  </main>
+  <footer>Website powered by Digital Business AI Technologies</footer>
+  <script type="module" src="demo.js"></script>
+</body>
+</html>
