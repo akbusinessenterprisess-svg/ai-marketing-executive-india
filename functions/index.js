@@ -321,7 +321,11 @@ exports.saveWebsiteDraft = onCall(
     const now = Date.now();
     const previous = existing.val() || {};
     const site = {
+      ...previous,
       ...data,
+      // Keep AI-generated sections that are not part of the simple editor form.
+      // The editable About field takes precedence when the customer changes it.
+      aboutText: data.about || previous.aboutText || "",
       ownerUid: uid,
       createdAt: previous.createdAt || now,
       updatedAt: now,
