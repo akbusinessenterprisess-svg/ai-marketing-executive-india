@@ -264,9 +264,6 @@ export default {
     if (request.method !== "POST") {
       return json({ error: "Method not allowed" }, 405, allowedOrigin);
     }
-    if (!(await verifyPlatformOwner(request, env))) {
-      return json({ error: "Owner authentication failed. Please sign in again." }, 401, allowedOrigin);
-    }
     if (!env.GEMINI_API_KEY) {
       return json({ error: "AI secret is not configured." }, 500, allowedOrigin);
     }
@@ -277,6 +274,9 @@ export default {
     try {
       const body = await request.json();
       const mode = body.mode === "website" ? "website" : "chat";
+      if (mode === "website" && !(await verifyPlatformOwner(request, env))) {
+        return json({ error: "Owner authentication failed. Please sign in again." }, 401, allowedOrigin);
+      }
       const message = typeof body.message === "string" ? body.message.trim() : "";
       if (!message || message.length > 4000) {
         return json({ error: "Please provide a message of up to 4000 characters." }, 400, allowedOrigin);
