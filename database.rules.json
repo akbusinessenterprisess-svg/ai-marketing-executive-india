@@ -76,6 +76,11 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": false
       }
+    },
+    "websiteClientDemos": {
+      ".indexOn": [
+        "ownerUid"
+      ]
     }
   }
 }
