@@ -1,5 +1,5 @@
 import { auth, db, app, googleProvider } from "../firebase.js";
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, onAuthStateChanged, signOut, sendEmailVerification } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { get, ref } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
@@ -15,7 +15,7 @@ async function listSites(){const snap=await get(ref(db,"websiteBuilderUsers/"+cu
 async function openSite(slug){const snap=await get(ref(db,"websiteSites/"+slug));if(!snap.exists()){say("saveMessage","Website not found.",true);return}currentSlug=slug;currentSite=snap.val();fill(currentSite);$("statusPill").textContent=currentSite.published?"Published":"Draft";await listSites()}
 function newSite(){currentSlug=null;currentSite=null;fill({});$("statusPill").textContent="New draft";say("saveMessage","")}
 $("businessName").addEventListener("input",()=>{if(!currentSlug)$("slug").value=slugify($("businessName").value)});
-$("createAccount").addEventListener("click",async()=>{const n=$("name").value.trim(),e=$("email").value.trim(),p=$("password").value;if(!n||!e||p.length<6){say("authMessage","Enter name, email and a password of at least 6 characters.",true);return}try{await createUserWithEmailAndPassword(auth,e,p);say("authMessage","Account created.")}catch(x){say("authMessage",x.message,true)}});
+$("createAccount").addEventListener("click",async()=>{const n=$("name").value.trim(),e=$("email").value.trim(),p=$("password").value;if(!n||!e||p.length<6){say("authMessage","Enter name, email and a password of at least 6 characters.",true);return}try{const credential=await createUserWithEmailAndPassword(auth,e,p);await sendEmailVerification(credential.user);say("authMessage","Account created. Check your email and verify it before asking the owner to activate your website.")}catch(x){say("authMessage",x.message,true)}});
 $("signIn").addEventListener("click",async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(x){say("authMessage",x.message,true)}});
 $("googleSignIn").addEventListener("click",async()=>{try{await signInWithPopup(auth,googleProvider)}catch(x){say("authMessage",x.message,true)}});
 $("signOut").addEventListener("click",()=>signOut(auth));$("newSite").addEventListener("click",newSite);
