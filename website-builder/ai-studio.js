@@ -1,10 +1,10 @@
-import { auth, googleProvider } from "../firebase.js";
+import { auth, app, googleProvider } from "../firebase.js";
 import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js";
 
 const WORKER_URL = "https://digital-business-ai-brain.akbusinessenterprisess.workers.dev";
 const $ = (id) => document.getElementById(id);
-const functions = getFunctions(auth.app);
+const functions = getFunctions(app);
 const createWebsiteClientDemo = httpsCallable(functions, "createWebsiteClientDemo");
 const listWebsiteClientDemos = httpsCallable(functions, "listWebsiteClientDemos");
 const convertApprovedWebsiteDemo = httpsCallable(functions, "convertApprovedWebsiteDemo");
