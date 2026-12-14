@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI Website Studio | Digital Business AI Technologies</title>
+  <link rel="stylesheet" href="ai-studio.css">
+</head>
+<body>
+  <header class="topbar"><a href="../index.html">Digital Business AI Technologies</a><span>Owner workspace</span></header>
+  <main class="wrap">
+    <section class="intro">
+      <p class="eyebrow">AI WEBSITE STUDIO</p>
+      <h1>Create a client website in minutes.</h1>
+      <p>Enter the client's business details, generate a first draft, review it, then create a private customer approval link.</p>
+    </section>
+    <section id="authPanel" class="panel">
+      <h2>Owner sign in</h2>
+      <p class="muted">This workspace is restricted to your Firebase Super Admin account.</p>
+      <form id="loginForm">
+        <label>Email<input id="email" type="email" autocomplete="username" required></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+      <button id="googleLogin" class="secondary">Continue with Google</button>
+      <p id="authMessage" class="message" aria-live="polite"></p>
+    </section>
+    <section id="studioPanel" class="workspace" hidden>
+      <div class="panel">
+        <div class="section-head"><div><p class="eyebrow">NEW CLIENT PROJECT</p><h2>Business information</h2></div><button id="signOut" class="secondary small">Sign out</button></div>
+        <form id="businessForm">
+          <div class="fields">
+            <label>Business name<input id="businessName" required maxlength="100" placeholder="e.g. Sunrise Dental Clinic"></label>
+            <label>Business category<input id="category" required maxlength="80" placeholder="e.g. Dental clinic"></label>
+            <label>City / service area<input id="location" maxlength="100" placeholder="e.g. Panvel, Maharashtra"></label>
+            <label>Phone / WhatsApp<input id="phone" maxlength="30" placeholder="+91..."></label>
+            <label>Business email<input id="businessEmail" type="email" maxlength="120" placeholder="contact@example.com"></label>
+            <label>Preferred website language<select id="language"><option>English</option><option>Hindi</option><option>Marathi</option></select></label>
+          </div>
+          <label>Services or products<textarea id="services" rows="3" required maxlength="1200" placeholder="List the main services or products"></textarea></label>
+          <label>What makes this business special?<textarea id="details" rows="3" maxlength="1200" placeholder="Experience, offers, strengths, target customers..."></textarea></label>
+          <button id="generate" class="primary" type="submit">Generate website draft</button>
+          <p id="generationMessage" class="message" aria-live="polite"></p>
+        </form>
+      </div>
+      <div id="previewPanel" class="panel" hidden>
+        <div class="section-head"><div><p class="eyebrow">PRIVATE DRAFT</p><h2>Website preview</h2></div><span class="draft-tag">Not published</span></div>
+        <iframe id="preview" title="Generated client website preview" sandbox=""></iframe>
+        <p class="muted">This preview is private until you create a secure customer approval link. Approval does not publish the website.</p>
+        <button id="copyDraft" class="secondary">Copy website content as JSON</button>
+        <button id="createClientDemo" class="primary">Create customer approval link</button>
+        <div id="demoLinkPanel" hidden><label>Share this private demo link<input id="demoLink" readonly></label><button id="copyDemoLink" class="secondary">Copy demo link</button></div>
+      </div>
+      <div class="panel"><div class="section-head"><h2>Customer demo approvals</h2><button id="refreshDemos" class="secondary small">Refresh</button></div><div id="demoList" class="muted">Loading demos…</div></div>
+    </section>
+    <footer>Customer approval is followed by manual payment confirmation and website activation. Publishing requires an active rental.</footer>
+  </main>
+  <script type="module" src="ai-studio.js"></script>
+</body>
+</html>

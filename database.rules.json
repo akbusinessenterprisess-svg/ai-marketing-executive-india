@@ -60,20 +60,15 @@
     },
     "websiteSites": {
       "$slug": {
-        ".read": "data.child('published').val() === true || (auth != null && data.child('ownerUid').val() === auth.uid)",
-        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.child('ownerUid').val() === auth.uid && newData.child('ownerUid').val() === auth.uid))",
+        ".read": "auth != null && data.child('ownerUid').val() === auth.uid",
+        ".write": false,
         ".validate": "newData.hasChildren(['ownerUid','slug','businessName','createdAt','updatedAt']) && newData.child('ownerUid').isString() && newData.child('slug').val() === $slug && newData.child('businessName').isString() && newData.child('businessName').val().length <= 70 && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber()"
       }
     },
     "websiteBuilderUsers": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        "sites": {
-          "$slug": {
-            ".write": "auth != null && auth.uid === $uid",
-            ".validate": "newData.hasChildren(['name','updatedAt']) && newData.child('name').isString() && newData.child('name').val().length <= 70 && newData.child('updatedAt').isNumber()"
-          }
-        }
+        ".write": false
       }
     },
     "websiteSubscriptions": {
@@ -81,6 +76,11 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": false
       }
+    },
+    "websiteClientDemos": {
+      ".indexOn": [
+        "ownerUid"
+      ]
     }
   }
 }
