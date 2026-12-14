@@ -55,11 +55,37 @@ function json(data, status, origin) {
       "Content-Type": "application/json; charset=utf-8",
       "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Vary": "Origin",
       "Cache-Control": "no-store"
     }
   });
+}
+
+async function verifyPlatformOwner(request, env) {
+  const header = request.headers.get("Authorization") || "";
+  const match = header.match(/^Bearer\\s+(.+)$/i);
+  if (!match || !env.FIREBASE_WEB_API_KEY) return false;
+  try {
+    const response = await fetch(
+      "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" +
+        encodeURIComponent(env.FIREBASE_WEB_API_KEY),
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken: match[1] })
+      }
+    );
+    if (!response.ok) return false;
+    const data = await response.json();
+    const user = data.users?.[0];
+    if (!user) return false;
+    let claims = {};
+    try { claims = JSON.parse(user.customAttributes || "{}"); } catch { return false; }
+    return claims.role === "super_admin" && claims.platformOwner === true;
+  } catch {
+    return false;
+  }
 }
 
 function isRetryable(status) {
@@ -219,7 +245,7 @@ export default {
         headers: {
           "Access-Control-Allow-Origin": allowedOrigin,
           "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type",
+          "Access-Control-Allow-Headers": "Content-Type, Authorization",
           "Vary": "Origin"
         }
       });
@@ -237,6 +263,9 @@ export default {
 
     if (request.method !== "POST") {
       return json({ error: "Method not allowed" }, 405, allowedOrigin);
+    }
+    if (!(await verifyPlatformOwner(request, env))) {
+      return json({ error: "Owner authentication failed. Please sign in again." }, 401, allowedOrigin);
     }
     if (!env.GEMINI_API_KEY) {
       return json({ error: "AI secret is not configured." }, 500, allowedOrigin);
