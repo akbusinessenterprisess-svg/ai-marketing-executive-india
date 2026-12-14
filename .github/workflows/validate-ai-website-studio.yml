@@ -7,8 +7,10 @@ on:
       - "cloudflare-worker/**"
       - "database.rules.json"
       - "firebase.json"
+      - ".firebaserc"
   push:
     branches:
+      - main
       - feature/ai-website-studio
     paths:
       - "functions/**"
@@ -39,3 +41,4 @@ jobs:
         run: |
           node -e "JSON.parse(require('fs').readFileSync('firebase.json','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('database.rules.json','utf8'))"
+          node -e "const c=JSON.parse(require('fs').readFileSync('.firebaserc','utf8')); if(c.projects?.default!=='ai-marketing-executive-india') process.exit(1)"
