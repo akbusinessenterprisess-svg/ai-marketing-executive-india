@@ -197,3 +197,74 @@ exports.createAutomaticDemo = onCall(
     }
   }
 );
+
+
+// Website Builder subscription administration. Only the verified Super Admin
+// custom claim can list customer accounts or activate a paid subscription.
+exports.listWebsiteCustomers = onCall(
+  { enforceAppCheck: true },
+  async (request) => {
+    if (!request.auth || request.auth.token.role !== "super_admin" ||
+        request.auth.token.platformOwner !== true) {
+      throw new HttpsError("permission-denied", "Super Admin access is required.");
+    }
+    const db = getDatabase(PROJECT_DATABASE_URL);
+    const [sitesSnap, subsSnap] = await Promise.all([
+      db.ref("websiteBuilderUsers").get(),
+      db.ref("websiteSubscriptions").get()
+    ]);
+    const sitesByUser = sitesSnap.val() || {};
+    const subsByUser = subsSnap.val() || {};
+    const uids = Object.keys(sitesByUser).slice(0, 100);
+    const customers = await Promise.all(uids.map(async (uid) => {
+      let user = null;
+      try { user = await getAuth().getUser(uid); } catch (error) {}
+      const siteMap = sitesByUser[uid]?.sites || {};
+      return {
+        uid,
+        email: user?.email || "",
+        displayName: user?.displayName || "",
+        websites: Object.entries(siteMap).map(([slug, site]) => ({
+          slug, name: site.name || slug
+        })),
+        subscription: subsByUser[uid] || { status: "inactive" }
+      };
+    }));
+    return { customers, truncated: Object.keys(sitesByUser).length > 100 };
+  }
+);
+
+exports.activateWebsiteSubscription = onCall(
+  { enforceAppCheck: true },
+  async (request) => {
+    if (!request.auth || request.auth.token.role !== "super_admin" ||
+        request.auth.token.platformOwner !== true) {
+      throw new HttpsError("permission-denied", "Super Admin access is required.");
+    }
+    const uid = String(request.data?.uid || "").trim();
+    const reference = String(request.data?.paymentReference || "").trim().slice(0, 100);
+    if (!uid || uid.length > 128) {
+      throw new HttpsError("invalid-argument", "A valid customer account is required.");
+    }
+    const durationDays = Number(request.data?.durationDays || 30);
+    if (![30, 90, 180, 365].includes(durationDays)) {
+      throw new HttpsError("invalid-argument", "Choose 30, 90, 180 or 365 days.");
+    }
+    try { await getAuth().getUser(uid); }
+    catch (error) { throw new HttpsError("not-found", "Customer account was not found."); }
+    const now = Date.now();
+    const expiresAt = now + durationDays * 24 * 60 * 60 * 1000;
+    await getDatabase(PROJECT_DATABASE_URL).ref("websiteSubscriptions/" + uid).set({
+      status: "active",
+      plan: "starter",
+      amountINR: durationDays === 30 ? 499 : null,
+      durationDays,
+      startedAt: now,
+      expiresAt,
+      paymentReference: reference || null,
+      activatedBy: request.auth.uid,
+      updatedAt: now
+    });
+    return { success: true, uid, status: "active", expiresAt };
+  }
+);
