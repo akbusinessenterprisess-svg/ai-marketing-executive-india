@@ -41,6 +41,6 @@ The current production Worker supplied by the owner is chat-only. A compatible r
 - Generated preview is held in browser memory only.
 - No client-shareable demo URL, customer approval workflow, payment confirmation, publishing, subscription renewal, or expiry automation is enabled by this first UI increment.
 - The preview is sandboxed and uses escaped text; AI output is never inserted as executable HTML.
-- Firebase RTDB rules now block direct browser writes to website records and customer site indexes. These rules must be deployed together with the new callable functions.\n- No Firebase billing upgrade or paid service has been enabled.
+- Firebase RTDB rules block direct browser writes to website records and customer site indexes. Deploy the rules and callable functions together.\n- No Firebase billing upgrade or paid service has been enabled.
 
 Before commercial launch, secure publication must be moved to a trusted backend. Existing client-writable RTDB rules allow a site owner to set `published`, so do not treat the current browser-side publish control as a production security boundary.
