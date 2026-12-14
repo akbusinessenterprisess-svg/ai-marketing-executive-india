@@ -598,10 +598,19 @@ exports.convertApprovedWebsiteDemo = onCall(
     }
     const rawSlug = String(demo.website.businessName || "").toLowerCase()
       .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 35);
-    const slug = rawSlug || ("client-" + id.slice(-8));
-    const siteRef = db.ref("websiteSites/" + slug);
-    const existingSite = await siteRef.get();
-    if (existingSite.exists()) throw new HttpsError("already-exists", "The generated website address is already in use.");
+    const baseSlug = rawSlug || ("client-" + id.slice(-8));
+    let slug = baseSlug;
+    let siteRef = db.ref("websiteSites/" + slug);
+    let existingSite = await siteRef.get();
+    if (existingSite.exists()) {
+      // Keep business names readable while ensuring every customer's URL is unique.
+      slug = (baseSlug.slice(0, 35) + "-" + id.slice(-6)).slice(0, 45);
+      siteRef = db.ref("websiteSites/" + slug);
+      existingSite = await siteRef.get();
+      if (existingSite.exists()) {
+        throw new HttpsError("already-exists", "Could not reserve a unique website address. Please create a new demo link.");
+      }
+    }
     const now = Date.now();
     const expiresAt = now + durationDays * 24 * 60 * 60 * 1000;
     const website = demo.website;
