@@ -1,8 +1,13 @@
 import { auth, googleProvider } from "../firebase.js";
 import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js";
 
 const WORKER_URL = "https://digital-business-ai-brain.akbusinessenterprisess.workers.dev";
 const $ = (id) => document.getElementById(id);
+const functions = getFunctions(auth.app);
+const createWebsiteClientDemo = httpsCallable(functions, "createWebsiteClientDemo");
+const listWebsiteClientDemos = httpsCallable(functions, "listWebsiteClientDemos");
+const convertApprovedWebsiteDemo = httpsCallable(functions, "convertApprovedWebsiteDemo");
 let currentWebsite = null;
 
 function showMessage(id, message) { $(id).textContent = message; }
@@ -24,7 +29,7 @@ function setView(isOwner, message = "") {
 onAuthStateChanged(auth, async (user) => {
   if (!user) { setView(false); return; }
   try {
-    if (await checkOwner(user)) setView(true);
+    if (await checkOwner(user)) { setView(true); refreshDemos(); }
     else { await signOut(auth); setView(false, "This account does not have Super Admin access."); }
   } catch (error) { setView(false, error.message || "Unable to verify account permissions."); }
 });
@@ -87,6 +92,91 @@ $("businessForm").addEventListener("submit", async (event) => {
     showMessage("generationMessage", error.message || "Could not generate the draft.");
   } finally { $("generate").disabled = false; }
 });
+
+
+$("createClientDemo").addEventListener("click", async () => {
+  if (!currentWebsite) return;
+  $("createClientDemo").disabled = true;
+  showMessage("generationMessage", "Creating secure customer demo link...");
+  try {
+    const result = await createWebsiteClientDemo({ website: currentWebsite });
+    $("demoLink").value = result.data.url;
+    $("demoLinkPanel").hidden = false;
+    showMessage("generationMessage", "Customer demo link created. It expires in 14 days.");
+    await refreshDemos();
+  } catch (error) {
+    showMessage("generationMessage", error.message || "Could not create customer demo link.");
+  } finally {
+    $("createClientDemo").disabled = false;
+  }
+});
+$("copyDemoLink").addEventListener("click", async () => {
+  if (!$("demoLink").value) return;
+  await navigator.clipboard.writeText($("demoLink").value);
+  showMessage("generationMessage", "Customer demo link copied.");
+});
+
+async function refreshDemos() {
+  if (!auth.currentUser) return;
+  $("demoList").textContent = "Loading demos...";
+  try {
+    const result = await listWebsiteClientDemos();
+    const demos = result.data.demos || [];
+    $("demoList").replaceChildren();
+    if (!demos.length) {
+      $("demoList").textContent = "No customer demos created yet.";
+      return;
+    }
+    for (const demo of demos) {
+      const row = document.createElement("div");
+      row.className = "demo-row";
+      row.style.cssText = "display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #e5eaf2;flex-wrap:wrap";
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = demo.businessName;
+      const status = document.createElement("div");
+      status.textContent = "Status: " + demo.status.replaceAll("_", " ") + (demo.feedback ? " · Feedback: " + demo.feedback : "");
+      info.append(name, status);
+      row.append(info);
+      if (demo.status === "approved") {
+        const activate = document.createElement("button");
+        activate.type = "button";
+        activate.className = "secondary small";
+        activate.textContent = "Activate after payment";
+        activate.addEventListener("click", () => activateApprovedDemo(demo.id));
+        row.append(activate);
+      } else if (demo.status === "converted") {
+        const slug = document.createElement("span");
+        slug.textContent = "Website draft created: " + demo.convertedSlug;
+        row.append(slug);
+      }
+      $("demoList").append(row);
+    }
+  } catch (error) {
+    $("demoList").textContent = error.message || "Could not load customer demos.";
+  }
+}
+$("refreshDemos").addEventListener("click", refreshDemos);
+
+async function activateApprovedDemo(demoId) {
+  const customerEmail = prompt("Enter the customer's Website Builder account email:");
+  if (!customerEmail) return;
+  const durationInput = prompt("Rental period: enter 30 for ₹499 or 365 for ₹2,999.", "30");
+  const durationDays = Number(durationInput);
+  if (![30, 365].includes(durationDays)) {
+    showMessage("generationMessage", "Choose 30 or 365 days.");
+    return;
+  }
+  const paymentReference = prompt("Enter UPI / payment reference (optional):") || "";
+  if (!confirm("Confirm you have received payment and activate this approved website for " + durationDays + " days?")) return;
+  try {
+    const result = await convertApprovedWebsiteDemo({ demoId, customerEmail, durationDays, paymentReference, paymentConfirmed: true });
+    showMessage("generationMessage", "Customer website draft created. Rental active until " + new Date(result.data.expiresAt).toLocaleDateString() + ". The customer can now sign in and publish.");
+    await refreshDemos();
+  } catch (error) {
+    showMessage("generationMessage", error.message || "Could not activate the approved demo.");
+  }
+}
 
 function renderPreview(site) {
   const primary = validColor(site.primaryColor, "#172554");
