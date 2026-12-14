@@ -201,6 +201,15 @@ exports.createAutomaticDemo = onCall(
 
 // Website Builder subscription administration. Only the verified Super Admin
 // custom claim can list customer accounts or activate a paid subscription.
+
+exports.verifyWebsiteStudioOwner = onCall(async (request) => {
+  if (!request.auth || request.auth.token.role !== "super_admin" ||
+      request.auth.token.platformOwner !== true) {
+    throw new HttpsError("permission-denied", "Super Admin access is required.");
+  }
+  return { authorized: true };
+});
+
 exports.listWebsiteCustomers = onCall(
   async (request) => {
     if (!request.auth || request.auth.token.role !== "super_admin" ||
