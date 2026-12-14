@@ -36,6 +36,15 @@ The Worker must support the new mode and return JSON in this shape:
 
 The current production Worker supplied by the owner is chat-only. A compatible replacement script has now been added at `cloudflare-worker/worker.js`; deployment is a separate manual Cloudflare step and has not been performed. The replacement preserves chat mode and Gemini fallback while adding validated `mode: "website"` output. Website generation also verifies the Firebase ID token and platform-owner custom claims server-side. Configure `FIREBASE_WEB_API_KEY` in Cloudflare before deployment. See `cloudflare-worker/README.md`.
 
+## Customer demo and activation workflow
+
+1. Generate a website draft in AI Studio.
+2. Create a secure demo link; it expires after 14 days.
+3. The customer can approve the demo or request changes.
+4. After approval, the customer creates a Website Builder account and verifies the email address.
+5. The owner enters the customer's account email, confirms payment, and chooses ₹499 / 30 days or ₹2,999 / 365 days.
+6. The backend assigns the approved website draft to that customer and activates the selected rental. The customer signs in and publishes; the backend checks expiry on every public website visit.
+
 ## Current limitations (intentional)
 
 - Generated preview is held in browser memory only.
