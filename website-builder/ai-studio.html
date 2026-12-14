@@ -48,9 +48,13 @@
         <iframe id="preview" title="Generated client website preview" sandbox=""></iframe>
         <p class="muted">This is a local preview only. It is not saved, shared with the client, or published online.</p>
         <button id="copyDraft" class="secondary">Copy website content as JSON</button>
+        <button id="createClientDemo" class="primary">Create customer approval link</button>
+        <div id="demoLinkPanel" hidden><label>Share this private demo link<input id="demoLink" readonly></label><button id="copyDemoLink" class="secondary">Copy demo link</button></div>
       </div>
     </section>
-    <footer>AI-generated drafts need your review. Publishing and monthly rental activation remain admin-controlled.</footer>
+      <div class="panel"><div class="section-head"><h2>Customer demo approvals</h2><button id="refreshDemos" class="secondary small">Refresh</button></div><div id="demoList" class="muted">Loading demos…</div></div>
+    </section>
+    <footer>Customer approval is followed by manual payment confirmation and website activation. Publishing requires an active rental.</footer>
   </main>
   <script type="module" src="ai-studio.js"></script>
 </body>
