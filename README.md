@@ -54,3 +54,8 @@ Serve the static files from an HTTPS website. Firebase Auth popup sign-in may no
 - Open the preview from the main dashboard using **WhatsApp Platform**.
 
 The platform preview is a UI shell only. Live WhatsApp requires approved Meta/BSP onboarding, server-side token storage, webhook verification, consent controls, provider billing confirmation and usage reconciliation. Do not enter customer or provider secrets into the static website.
+
+
+## Website Builder module
+
+A separate customer mini-website editor is available at `website-builder/`. It supports customer sign-in, one website draft per account, business profile and service editing, logo/cover image uploads, public website rendering and subscription-gated publishing. See `website-builder/README.md` and `website-builder/ADMIN_SETUP.md` for Firebase rules, storage setup and admin deployment requirements. The ₹499 monthly starter plan is a proposed price; manual payment confirmation and secure admin activation are required before publishing.
