@@ -202,7 +202,6 @@ exports.createAutomaticDemo = onCall(
 // Website Builder subscription administration. Only the verified Super Admin
 // custom claim can list customer accounts or activate a paid subscription.
 exports.listWebsiteCustomers = onCall(
-  { enforceAppCheck: true },
   async (request) => {
     if (!request.auth || request.auth.token.role !== "super_admin" ||
         request.auth.token.platformOwner !== true) {
@@ -235,7 +234,6 @@ exports.listWebsiteCustomers = onCall(
 );
 
 exports.activateWebsiteSubscription = onCall(
-  { enforceAppCheck: true },
   async (request) => {
     if (!request.auth || request.auth.token.role !== "super_admin" ||
         request.auth.token.platformOwner !== true) {
@@ -302,7 +300,6 @@ function cleanWebsiteInput(data) {
 }
 
 exports.saveWebsiteDraft = onCall(
-  { enforceAppCheck: true },
   async (request) => {
     const uid = requireSignedIn(request);
     const data = cleanWebsiteInput(request.data || {});
@@ -343,7 +340,6 @@ exports.saveWebsiteDraft = onCall(
 );
 
 exports.publishWebsite = onCall(
-  { enforceAppCheck: true },
   async (request) => {
     const uid = requireSignedIn(request);
     const slug = String(request.data?.slug || "").trim();
@@ -466,7 +462,6 @@ async function readClientDemo(db, id, token) {
 }
 
 exports.createWebsiteClientDemo = onCall(
-  { enforceAppCheck: true },
   async (request) => {
     const ownerUid = requirePlatformOwner(request);
     const website = normalizeGeneratedWebsite(request.data?.website);
@@ -539,7 +534,6 @@ exports.respondWebsiteClientDemo = onCall(async (request) => {
 });
 
 exports.listWebsiteClientDemos = onCall(
-  { enforceAppCheck: true },
   async (request) => {
     const ownerUid = requirePlatformOwner(request);
     const snap = await getDatabase(PROJECT_DATABASE_URL)
@@ -560,7 +554,6 @@ exports.listWebsiteClientDemos = onCall(
 );
 
 exports.convertApprovedWebsiteDemo = onCall(
-  { enforceAppCheck: true },
   async (request) => {
     const ownerUid = requirePlatformOwner(request);
     if (request.data?.paymentConfirmed !== true) {
@@ -579,6 +572,9 @@ exports.convertApprovedWebsiteDemo = onCall(
       throw new HttpsError("not-found", "Client demo was not found.");
     }
     const demo = demoSnap.val();
+    if (Number(demo.expiresAt) <= Date.now()) {
+      throw new HttpsError("deadline-exceeded", "This customer demo has expired. Create a new demo link.");
+    }
     if (demo.status !== "approved") {
       throw new HttpsError("failed-precondition", "The customer must approve the demo before activation.");
     }
@@ -586,6 +582,9 @@ exports.convertApprovedWebsiteDemo = onCall(
     try { customer = await getAuth().getUserByEmail(email); }
     catch (error) {
       throw new HttpsError("not-found", "Ask the customer to create a Website Builder account with this email first.");
+    }
+    if (customer.emailVerified !== true) {
+      throw new HttpsError("failed-precondition", "The customer must verify their email address first.");
     }
     const uid = customer.uid;
     const userSitesRef = db.ref("websiteBuilderUsers/" + uid + "/sites");
