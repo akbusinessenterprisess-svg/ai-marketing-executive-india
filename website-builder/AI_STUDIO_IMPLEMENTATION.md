@@ -1,55 +1,42 @@
-# AI Website Studio — integration notes
+# AI Website Studio — implementation notes
 
-This branch adds an owner-only AI Studio interface at `website-builder/ai-studio.html`. It uses the existing Firebase app and requires both custom claims:
+The owner-only AI Studio is at `website-builder/ai-studio.html`. It requires Firebase custom claims:
 - `role: "super_admin"`
 - `platformOwner: true`
 
-The page calls the existing Cloudflare Worker at `https://digital-business-ai-brain.akbusinessenterprisess.workers.dev` with `mode: "website"`, `message`, and `businessProfile`.
+## Customer workflow
 
-## Required Worker response
+1. Owner enters business details and generates a website draft.
+2. Owner reviews the sandboxed preview and creates a private customer demo link.
+3. The demo link expires after 14 days. The customer can approve it or request changes.
+4. Owner reviews the customer's response in AI Studio.
+5. Customer creates a Website Builder account and verifies the account email.
+6. After confirming payment, the owner enters the customer's account email and chooses:
+   - ₹499 for 30 days
+   - ₹2,999 for 365 days
+7. The backend assigns the approved website to that customer and activates the rental.
+8. Customer signs in, edits the website if needed, saves the draft, and publishes.
+9. Public website requests check the subscription expiry. Expired sites are not served.
 
-The Worker must support the new mode and return JSON in this shape:
+## Backend and security
 
-```json
-{
-  "status": "success",
-  "website": {
-    "businessName": "Example Business",
-    "tagline": "A short positioning line",
-    "heroTitle": "A clear customer-focused headline",
-    "heroText": "A short introduction",
-    "aboutTitle": "About us",
-    "aboutText": "Business introduction",
-    "services": [{ "name": "Service", "description": "Description" }],
-    "primaryColor": "#172554",
-    "secondaryColor": "#e0e7ff",
-    "ctaText": "Contact us",
-    "contactText": "How customers can reach the business",
-    "phone": "",
-    "email": "",
-    "location": "",
-    "seoTitle": "Page title",
-    "seoDescription": "Search description"
-  }
-}
-```
+- Cloudflare Worker website mode verifies Firebase ID tokens and platform-owner custom claims. Configure `FIREBASE_WEB_API_KEY` in Cloudflare before deploying the replacement Worker.
+- Firebase callable functions create and retrieve demo links, record customer approval/change requests, convert approved demos after manual payment confirmation, save customer drafts, and publish websites.
+- Realtime Database rules block direct browser writes to website records and customer indexes.
+- Public websites are delivered through the `getPublishedWebsite` callable, which checks publication status and rental expiry on every request.
+- Customer email/password registration sends a verification email. The owner activation function requires a verified customer email.
+- No payment gateway or recurring billing is configured. Payment confirmation is manual.
 
-The current production Worker supplied by the owner is chat-only. A compatible replacement script has now been added at `cloudflare-worker/worker.js`; deployment is a separate manual Cloudflare step and has not been performed. The replacement preserves chat mode and Gemini fallback while adding validated `mode: "website"` output. Website generation also verifies the Firebase ID token and platform-owner custom claims server-side. Configure `FIREBASE_WEB_API_KEY` in Cloudflare before deployment. See `cloudflare-worker/README.md`.
+## Remaining limitations
 
-## Customer demo and activation workflow
+- No custom domains or customer-specific branded domains.
+- No automatic payment collection or recurring billing.
+- No production deployment has been performed. Firebase Functions, Realtime Database rules, and the Cloudflare Worker replacement are code changes on the feature branch only.
+- Live end-to-end testing still needs to be completed after deployment.
 
-1. Generate a website draft in AI Studio.
-2. Create a secure demo link; it expires after 14 days.
-3. The customer can approve the demo or request changes.
-4. After approval, the customer creates a Website Builder account and verifies the email address.
-5. The owner enters the customer's account email, confirms payment, and chooses ₹499 / 30 days or ₹2,999 / 365 days.
-6. The backend assigns the approved website draft to that customer and activates the selected rental. The customer signs in and publishes; the backend checks expiry on every public website visit.
+## Deployment order
 
-## Current limitations (intentional)
-
-- Generated preview is held in browser memory only.
-- No client-shareable demo URL, customer approval workflow, payment confirmation, publishing, subscription renewal, or expiry automation is enabled by this first UI increment.
-- The preview is sandboxed and uses escaped text; AI output is never inserted as executable HTML.
-- Firebase RTDB rules block direct browser writes to website records and customer site indexes. Deploy the rules and callable functions together.\n- No Firebase billing upgrade or paid service has been enabled.
-
-Before commercial launch, secure publication must be moved to a trusted backend. Existing client-writable RTDB rules allow a site owner to set `published`, so do not treat the current browser-side publish control as a production security boundary.
+1. Review and merge the GitHub pull request.
+2. Deploy Firebase Functions and Realtime Database rules together.
+3. Configure the Cloudflare Worker `FIREBASE_WEB_API_KEY` variable, retain `GEMINI_API_KEY`, then deploy the Worker replacement.
+4. Test owner login, AI generation, customer demo approval, manual payment activation, customer publishing, and expired-site blocking before taking orders.
