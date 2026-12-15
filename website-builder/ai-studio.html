@@ -35,7 +35,26 @@
             <label>City / service area<input id="location" maxlength="100" placeholder="e.g. Panvel, Maharashtra"></label>
             <label>Phone / WhatsApp<input id="phone" maxlength="30" placeholder="+91..."></label>
             <label>Business email<input id="businessEmail" type="email" maxlength="120" placeholder="contact@example.com"></label>
-            <label>Preferred website language<select id="language"><option>English</option><option>Hindi</option><option>Marathi</option></select></label>
+            <label>Preferred website language
+              <select id="language" required>
+                <optgroup label="Indian languages">
+                  <option>Assamese</option><option>Bengali</option><option>Bodo</option><option>Dogri</option>
+                  <option>English (India)</option><option>Gujarati</option><option>Hindi</option><option>Kannada</option>
+                  <option>Kashmiri</option><option>Konkani</option><option>Maithili</option><option>Malayalam</option>
+                  <option>Manipuri (Meitei)</option><option>Marathi</option><option>Nepali</option><option>Odia</option>
+                  <option>Punjabi</option><option>Sanskrit</option><option>Santali</option><option>Sindhi</option>
+                  <option>Tamil</option><option>Telugu</option><option>Urdu</option>
+                </optgroup>
+                <optgroup label="International languages">
+                  <option>Arabic</option><option>Chinese (Simplified)</option><option>Chinese (Traditional)</option>
+                  <option>Dutch</option><option>English (International)</option><option>French</option><option>German</option>
+                  <option>Greek</option><option>Hebrew</option><option>Indonesian</option><option>Italian</option>
+                  <option>Japanese</option><option>Korean</option><option>Persian</option><option>Polish</option>
+                  <option>Portuguese</option><option>Russian</option><option>Spanish</option><option>Swahili</option>
+                  <option>Thai</option><option>Turkish</option><option>Ukrainian</option><option>Vietnamese</option>
+                </optgroup>
+              </select>
+            </label>
           </div>
           <label>Services or products<textarea id="services" rows="3" required maxlength="1200" placeholder="List the main services or products"></textarea></label>
           <label>What makes this business special?<textarea id="details" rows="3" maxlength="1200" placeholder="Experience, offers, strengths, target customers..."></textarea></label>
