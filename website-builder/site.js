@@ -22,7 +22,7 @@ function render(d,isPreview=false){
   }).join("");
   const links=[];
   if(d.phone)links.push('<a href="tel:'+esc(d.phone)+'">Call '+esc(d.phone)+'</a>');
-  if(d.whatsapp)links.push('<a target="_blank" rel="noopener" href="https://wa.me/'+esc(d.whatsapp.replace(/\\D/g,""))+'">WhatsApp</a>');
+  if(d.whatsapp)links.push('<a target="_blank" rel="noopener" href="https://wa.me/'+esc(d.whatsapp.replace(/\D/g,""))+'">WhatsApp</a>');
   if(d.contactEmail)links.push('<a href="mailto:'+esc(d.contactEmail)+'">Email us</a>');
   const primary=color(d.primaryColor,"#172554");
   const secondary=color(d.secondaryColor,"#e0e7ff");
@@ -31,7 +31,7 @@ function render(d,isPreview=false){
     '<section class="hero" style="background:'+primary+';color:#fff">'+(d.logoUrl?'<img class="logo" src="'+esc(d.logoUrl)+'" alt="Business logo">':"")+
     '<h1>'+esc(d.heroTitle||d.businessName)+'</h1><p>'+esc(d.heroText||d.tagline)+'</p>'+
     '<a href="#contact" style="display:inline-block;background:'+secondary+';color:#172033;padding:10px 16px;border-radius:7px;text-decoration:none;font-weight:bold">'+esc(d.ctaText||"Contact us")+'</a></section>'+
-    '<section class="content"><h2>'+esc(d.aboutTitle||"About us")+'</h2><p>'+esc(d.aboutText||d.about).replace(/\\n/g,"<br>")+'</p>'+
+    '<section class="content"><h2>'+esc(d.aboutTitle||"About us")+'</h2><p>'+esc(d.aboutText||d.about).replace(/\n/g,"<br>")+'</p>'+
     (services.length?'<h2>Products & services</h2><div class="services">'+serviceHtml+'</div>':"")+
     '<section id="contact"><h2>Contact</h2><div class="contact">'+esc(d.contactText||"")+'<p>'+esc(d.address)+'</p><div>'+links.join(" ")+'</div></div></section></section>';
 }
