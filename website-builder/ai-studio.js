@@ -4,6 +4,7 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOu
 const WORKER_URL = "https://digital-business-ai-brain.akbusinessenterprisess.workers.dev";
 const $ = (id) => document.getElementById(id);
 let currentWebsite = null;
+let verifiedOwnerUser = null;
 
 function showMessage(id, message) { $(id).textContent = message; }
 function escapeHtml(value) {
@@ -23,11 +24,11 @@ function setView(isOwner, message = "") {
   if (message) showMessage("authMessage", message);
 }
 onAuthStateChanged(auth, async (user) => {
-  if (!user) { setView(false); return; }
+  if (!user) { verifiedOwnerUser = null; setView(false); return; }
   try {
-    if (await checkOwner(user)) { setView(true); }
-    else { await signOut(auth); setView(false, "This account does not have Super Admin access."); }
-  } catch (error) { setView(false, error.message || "Unable to verify account permissions."); }
+    if (await checkOwner(user)) { verifiedOwnerUser = user; setView(true); }
+    else { verifiedOwnerUser = null; await signOut(auth); setView(false, "Please sign in with the verified owner email address."); }
+  } catch (error) { verifiedOwnerUser = null; setView(false, error.message || "Unable to verify account permissions."); }
 });
 
 $("loginForm").addEventListener("submit", async (event) => {
@@ -54,13 +55,15 @@ $("businessForm").addEventListener("submit", async (event) => {
   showMessage("generationMessage", "Checking owner access...");
 
   try {
-    const user = auth.currentUser;
+    const user = verifiedOwnerUser || auth.currentUser;
     if (!user) {
-      throw new Error("Your owner session has expired. Please sign in again.");
+      setView(false, "Your sign-in is not active. Please sign in again.");
+      throw new Error("Please sign in again with the verified owner account.");
     }
 
     const isOwner = await checkOwner(user);
     if (!isOwner) {
+      verifiedOwnerUser = null;
       await signOut(auth);
       setView(false, "Please sign in with the verified owner account.");
       throw new Error("Owner verification failed. Please sign in again with the verified owner email.");
