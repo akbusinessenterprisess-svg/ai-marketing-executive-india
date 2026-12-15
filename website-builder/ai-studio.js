@@ -73,8 +73,10 @@ $("businessForm").addEventListener("submit", async (event) => {
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + await user.getIdToken() },
       body: JSON.stringify(payload)
     });
-    if (!response.ok) throw new Error("AI service returned HTTP " + response.status);
-    const result = await response.json();
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(result.error || ("AI service returned HTTP " + response.status));
+    }
     let website = result.website || result.data || null;
     if (!website && typeof result.reply === "string") {
       const cleaned = result.reply.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
