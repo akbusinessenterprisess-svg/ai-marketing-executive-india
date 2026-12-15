@@ -499,7 +499,7 @@ exports.createWebsiteClientDemo = onCall(
       success: true,
       id,
       expiresAt: now + 14 * 24 * 60 * 60 * 1000,
-      url: "https://akbusinessenterprisess-svg.github.io/website-builder/demo.html?id=" +
+      url: "https://akbusinessenterprisess-svg.github.io/ai-marketing-executive-india/website-builder/demo.html?id=" +
         encodeURIComponent(id) + "&token=" + token
     };
   }
