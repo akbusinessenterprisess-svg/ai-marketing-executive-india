@@ -64,7 +64,7 @@ function json(data, status, origin) {
 
 async function verifyPlatformOwner(request, env) {
   const header = request.headers.get("Authorization") || "";
-  const match = header.match(/^Bearer\\s+(.+)$/i);
+  const match = header.match(/^Bearer\s+(.+)$/i);
   if (!match) return false;
 
   // Let Firebase Authentication + Admin SDK verify the ID token and custom
