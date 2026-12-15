@@ -372,9 +372,11 @@ export default {
     const contentLength = Number(request.headers.get("Content-Length") || 0);
     if (contentLength > 8 * 1024 * 1024) return json({ error: "Request is too large. Keep the website under 6 MB." }, 413, allowedOrigin);
 
+    let requestMode = "chat";
     try {
       const body = await request.json();
       const mode = body.mode === "website" ? "website" : body.mode === "publish" ? "publish" : "chat";
+      requestMode = mode;
       const measuredLength = new TextEncoder().encode(JSON.stringify(body)).length;
       if (mode === "publish" ? measuredLength > 8 * 1024 * 1024 : measuredLength > 12000) {
         return json({ error: "Request is too large." }, 413, allowedOrigin);
@@ -439,6 +441,14 @@ export default {
 
     } catch (error) {
       console.error("Worker request error:", error.status || error.message);
+      if (requestMode === "publish") {
+        const status = [400, 401, 403, 404, 409, 413].includes(error.status)
+          ? error.status
+          : error.status === 503 ? 503 : 502;
+        return json({
+          error: cleanText(error.message, 300) || "Netlify publishing failed. Please try again."
+        }, status, allowedOrigin);
+      }
       return json({
         error: error.status === 504
           ? "The AI service took too long to respond. Please try again."
