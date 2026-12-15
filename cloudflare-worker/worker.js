@@ -62,29 +62,48 @@ function json(data, status, origin) {
   });
 }
 
-async function verifyPlatformOwner(request, env) {
-  const header = request.headers.get("Authorization") || "";
-  const match = header.match(/^Bearer\s+(.+)$/i);
-  if (!match) return false;
+const OWNER_EMAIL = "akbusinessenterprisess@gmail.com";
+const FIREBASE_PROJECT_ID = "ai-marketing-executive-india";
+const FIREBASE_JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 
-  // Let Firebase Authentication + Admin SDK verify the ID token and custom
-  // claims. accounts:lookup does not provide a dependable custom-claims check.
+function decodeBase64Url(value) {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "="));
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
+
+async function verifyPlatformOwner(request) {
+  const header = request.headers.get("Authorization") || "";
+  const match = header.match(/^Bearer\\s+([^\\s]+)$/i);
+  if (!match) return false;
   try {
-    const response = await fetch(
-      "https://us-central1-ai-marketing-executive-india.cloudfunctions.net/verifyWebsiteStudioOwner",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + match[1]
-        },
-        body: JSON.stringify({ data: {} })
-      }
+    const parts = match[1].split(".");
+    if (parts.length !== 3) return false;
+    const jwtHeader = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0])));
+    const claims = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1])));
+    if (jwtHeader.alg !== "RS256" || !jwtHeader.kid) return false;
+    const now = Math.floor(Date.now() / 1000);
+    if (claims.aud !== FIREBASE_PROJECT_ID ||
+        claims.iss !== "https://securetoken.google.com/" + FIREBASE_PROJECT_ID ||
+        !claims.sub || claims.sub.length > 128 ||
+        typeof claims.exp !== "number" || claims.exp <= now ||
+        typeof claims.iat !== "number" || claims.iat > now + 60 ||
+        claims.email_verified !== true ||
+        String(claims.email || "").toLowerCase() !== OWNER_EMAIL) return false;
+    const keysResponse = await fetch(FIREBASE_JWKS_URL, { cf: { cacheTtl: 300, cacheEverything: true } });
+    if (!keysResponse.ok) return false;
+    const keySet = await keysResponse.json();
+    const jwk = (keySet.keys || []).find(key => key.kid === jwtHeader.kid && key.kty === "RSA");
+    if (!jwk) return false;
+    const publicKey = await crypto.subtle.importKey(
+      "jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]
     );
-    if (!response.ok) return false;
-    const result = await response.json();
-    return result.result?.authorized === true;
-  } catch {
+    return await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5", publicKey, decodeBase64Url(parts[2]),
+      new TextEncoder().encode(parts[0] + "." + parts[1])
+    );
+  } catch (error) {
+    console.error("Firebase owner token verification failed:", error.message);
     return false;
   }
 }
@@ -277,7 +296,7 @@ export default {
     try {
       const body = await request.json();
       const mode = body.mode === "website" ? "website" : "chat";
-      if (mode === "website" && !(await verifyPlatformOwner(request, env))) {
+      if (mode === "website" && !(await verifyPlatformOwner(request))) {
         return json({ error: "Owner authentication failed. Please sign in again." }, 401, allowedOrigin);
       }
       const message = typeof body.message === "string" ? body.message.trim() : "";
