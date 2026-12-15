@@ -258,6 +258,7 @@ export default {
         status: "online",
         service: "Digital Business AI Brain",
         workerOnline: true,
+        aiConfigured: Boolean(env.GEMINI_API_KEY),
         aiConnected: "not_tested",
         capabilities: ["chat", "website"]
       }, 200, allowedOrigin);
