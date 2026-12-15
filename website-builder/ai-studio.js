@@ -19,7 +19,8 @@ function validColor(value, fallback) { return /^#[0-9a-fA-F]{6}$/.test(value || 
 async function checkOwner(user) {
   if (!user) return false;
   const token = await user.getIdTokenResult(true);
-  return token.claims.role === "super_admin" && token.claims.platformOwner === true;
+  return token.claims.email_verified === true &&
+    String(token.claims.email || "").toLowerCase() === "akbusinessenterprisess@gmail.com";
 }
 function setView(isOwner, message = "") {
   $("authPanel").hidden = isOwner;
