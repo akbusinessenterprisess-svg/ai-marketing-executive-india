@@ -108,6 +108,94 @@ async function verifyPlatformOwner(request) {
   }
 }
 
+
+async function netlifyApi(path, token, options = {}) {
+  const response = await fetch("https://api.netlify.com/api/v1" + path, {
+    ...options,
+    headers: {
+      "Authorization": "Bearer " + token,
+      ...(options.headers || {})
+    }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(cleanText(data.message || data.error || "Netlify API request failed.", 300));
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+function cleanText(value, max = 1200) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+async function publishNetlifySite(body, env) {
+  if (!env.NETLIFY_AUTH_TOKEN) {
+    const error = new Error("Netlify is not connected yet. Please run the Cloudflare Worker deployment again.");
+    error.status = 503;
+    throw error;
+  }
+  const html = typeof body.html === "string" ? body.html : "";
+  const bytes = new TextEncoder().encode(html);
+  if (!html.toLowerCase().includes("<!doctype html") || bytes.length < 100 || bytes.length > 6 * 1024 * 1024) {
+    const error = new Error("Website file is invalid or too large. Keep the generated website under 6 MB.");
+    error.status = 413;
+    throw error;
+  }
+
+  let site;
+  const requestedSiteId = cleanText(body.siteId, 100);
+  if (requestedSiteId) {
+    site = await netlifyApi("/sites/" + encodeURIComponent(requestedSiteId), env.NETLIFY_AUTH_TOKEN);
+  } else {
+    const base = cleanText(body.businessName, 100).toLowerCase()
+      .normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "client-website";
+    const candidates = [base, base + "-" + crypto.randomUUID().slice(0, 6)];
+    let lastError;
+    for (const name of candidates) {
+      try {
+        site = await netlifyApi("/sites", env.NETLIFY_AUTH_TOKEN, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name })
+        });
+        break;
+      } catch (error) {
+        lastError = error;
+        if (error.status !== 422 && error.status !== 409) throw error;
+      }
+    }
+    if (!site) throw lastError || new Error("Could not create a Netlify site.");
+  }
+
+  const digest = await crypto.subtle.digest("SHA-1", bytes);
+  const sha1 = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, "0")).join("");
+  const deploy = await netlifyApi("/sites/" + encodeURIComponent(site.id) + "/deploys", env.NETLIFY_AUTH_TOKEN, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ files: { "/index.html": sha1 } })
+  });
+
+  if (Array.isArray(deploy.required) && deploy.required.includes(sha1)) {
+    await netlifyApi("/deploys/" + encodeURIComponent(deploy.id) + "/files/index.html", env.NETLIFY_AUTH_TOKEN, {
+      method: "PUT",
+      headers: { "Content-Type": "application/octet-stream" },
+      body: bytes
+    });
+  }
+
+  return {
+    status: "success",
+    mode: "publish",
+    siteId: site.id,
+    siteName: site.name || "",
+    url: site.ssl_url || site.url || ("https://" + site.name + ".netlify.app"),
+    deployId: deploy.id
+  };
+}
+
 function isRetryable(status) {
   return [408, 429, 500, 502, 503, 504].includes(status);
 }
@@ -279,25 +367,32 @@ export default {
         workerOnline: true,
         aiConfigured: Boolean(env.GEMINI_API_KEY),
         aiConnected: "not_tested",
-        capabilities: ["chat", "website"]
+        capabilities: ["chat", "website", "publish"]
       }, 200, allowedOrigin);
     }
 
     if (request.method !== "POST") {
       return json({ error: "Method not allowed" }, 405, allowedOrigin);
     }
-    if (!env.GEMINI_API_KEY) {
-      return json({ error: "AI secret is not configured." }, 500, allowedOrigin);
-    }
-
     const contentLength = Number(request.headers.get("Content-Length") || 0);
-    if (contentLength > 12000) return json({ error: "Request is too large." }, 413, allowedOrigin);
+    if (contentLength > 8 * 1024 * 1024) return json({ error: "Request is too large. Keep the website under 6 MB." }, 413, allowedOrigin);
 
     try {
       const body = await request.json();
-      const mode = body.mode === "website" ? "website" : "chat";
-      if (mode === "website" && !(await verifyPlatformOwner(request))) {
+      const mode = body.mode === "website" ? "website" : body.mode === "publish" ? "publish" : "chat";
+      const measuredLength = new TextEncoder().encode(JSON.stringify(body)).length;
+      if (mode === "publish" ? measuredLength > 8 * 1024 * 1024 : measuredLength > 12000) {
+        return json({ error: "Request is too large." }, 413, allowedOrigin);
+      }
+      if ((mode === "website" || mode === "publish") && !(await verifyPlatformOwner(request))) {
         return json({ error: "Owner authentication failed. Please sign in again." }, 401, allowedOrigin);
+      }
+      if (mode === "publish") {
+        const published = await publishNetlifySite(body, env);
+        return json(published, 200, allowedOrigin);
+      }
+      if (!env.GEMINI_API_KEY) {
+        return json({ error: "AI secret is not configured." }, 500, allowedOrigin);
       }
       const message = typeof body.message === "string" ? body.message.trim() : "";
       if (!message || message.length > 4000) {
