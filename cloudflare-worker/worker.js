@@ -114,7 +114,7 @@ function isRetryable(status) {
 
 async function askGemini(model, apiKey, prompt, systemInstruction, maxOutputTokens) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000);
+  const timeout = setTimeout(() => controller.abort(), 45000);
 
   try {
     const response = await fetch(
@@ -320,7 +320,7 @@ export default {
         env.GEMINI_API_KEY,
         prompt,
         systemInstruction,
-        mode === "website" ? 2200 : 1200
+        mode === "website" ? 5000 : 1200
       );
 
       if (mode === "website") {
