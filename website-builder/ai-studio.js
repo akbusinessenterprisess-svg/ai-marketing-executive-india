@@ -1,10 +1,13 @@
-import { auth, app, googleProvider } from "../firebase.js";
+import { auth, db, googleProvider } from "../firebase.js";
+import { ref, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 const WORKER_URL = "https://digital-business-ai-brain.akbusinessenterprisess.workers.dev";
 const $ = (id) => document.getElementById(id);
 let currentWebsite = null;
 let verifiedOwnerUser = null;
+let rentalRecords = {};
+let stopRentalListener = null;
 
 function readImage(file) {
   return new Promise((resolve, reject) => {
@@ -37,9 +40,9 @@ function setView(isOwner, message = "") {
   if (message) showMessage("authMessage", message);
 }
 onAuthStateChanged(auth, async (user) => {
-  if (!user) { verifiedOwnerUser = null; setView(false); return; }
+  if (!user) { verifiedOwnerUser = null; if (stopRentalListener) stopRentalListener(); stopRentalListener = null; setView(false); return; }
   try {
-    if (await checkOwner(user)) { verifiedOwnerUser = user; setView(true); }
+    if (await checkOwner(user)) { verifiedOwnerUser = user; setView(true); startRentalDashboard(user); }
     else { verifiedOwnerUser = null; await signOut(auth); setView(false, "Please sign in with the verified owner email address."); }
   } catch (error) { verifiedOwnerUser = null; setView(false, error.message || "Unable to verify account permissions."); }
 });
@@ -56,6 +59,98 @@ $("googleLogin").addEventListener("click", async () => {
   catch (error) { showMessage("authMessage", error.message); }
 });
 $("signOut").addEventListener("click", () => signOut(auth));
+
+
+function startRentalDashboard(user) {
+  if (stopRentalListener) stopRentalListener();
+  $("rentalDashboard").hidden = false;
+  const clientsRef = ref(db, "websiteRentalClients/" + user.uid);
+  stopRentalListener = onValue(clientsRef, snapshot => {
+    rentalRecords = snapshot.val() || {};
+    renderRentalDashboard();
+  }, error => showMessage("rentalMessage", "Could not load rental records. Publish the updated Firebase database rules and try again."));
+}
+
+function renderRentalDashboard() {
+  const entries = Object.entries(rentalRecords);
+  const active = entries.filter(([, item]) => item.status !== "suspended");
+  const pending = entries.filter(([, item]) => item.rentPaid !== true);
+  $("clientCount").textContent = String(entries.length);
+  $("monthlyTotal").textContent = "₹" + (active.length * 299).toLocaleString("en-IN");
+  $("pendingCount").textContent = String(pending.length);
+  const body = $("rentalClients");
+  body.replaceChildren();
+  if (!entries.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 6;
+    cell.textContent = "No client websites published yet.";
+    row.appendChild(cell);
+    body.appendChild(row);
+    return;
+  }
+  for (const [id, item] of entries.sort((a,b) => String(a[1].businessName).localeCompare(String(b[1].businessName)))) {
+    const row = document.createElement("tr");
+    const name = document.createElement("td"); name.textContent = item.businessName || "Client";
+    const urlCell = document.createElement("td");
+    const link = document.createElement("a"); link.href = item.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Open website"; urlCell.appendChild(link);
+    const setup = document.createElement("td"); setup.textContent = item.setupPaid ? "₹399 · Paid" : "₹399 · Pending"; setup.className = item.setupPaid ? "status-paid" : "status-pending";
+    const rent = document.createElement("td"); rent.textContent = item.rentPaid ? "₹299 · Paid" : "₹299 · Pending"; rent.className = item.rentPaid ? "status-paid" : "status-pending";
+    const due = document.createElement("td"); due.textContent = item.nextDue ? new Date(item.nextDue).toLocaleDateString("en-IN") : "—";
+    const action = document.createElement("td");
+    const button = document.createElement("button"); button.type = "button"; button.dataset.clientId = id; button.textContent = "Record ₹299 received"; action.appendChild(button);
+    row.append(name,urlCell,setup,rent,due,action); body.appendChild(row);
+  }
+}
+
+$("rentalClients").addEventListener("click", async event => {
+  const button = event.target.closest("button[data-client-id]");
+  if (!button || !verifiedOwnerUser) return;
+  button.disabled = true;
+  try {
+    const id = button.dataset.clientId;
+    const item = rentalRecords[id];
+    if (!item) throw new Error("Client record not found.");
+    const now = Date.now();
+    const dueBase = Math.max(now, Number(item.nextDue) || now);
+    await update(ref(db, "websiteRentalClients/" + verifiedOwnerUser.uid + "/" + id), {
+      rentPaid: true,
+      lastPaymentAt: now,
+      nextDue: dueBase + 30 * 24 * 60 * 60 * 1000,
+      updatedAt: now
+    });
+    showMessage("rentalMessage", "Monthly rent recorded. The next renewal date has been extended by 30 days.");
+  } catch (error) {
+    showMessage("rentalMessage", error.message || "Could not update payment.");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function savePublishedRentalClient(site, published) {
+  const user = verifiedOwnerUser || auth.currentUser;
+  if (!user) throw new Error("Please sign in again before saving this client.");
+  const root = "websiteRentalClients/" + user.uid;
+  const existing = Object.entries(rentalRecords).find(([, item]) => item.siteId === published.siteId);
+  const now = Date.now();
+  const record = {
+    businessName: String(site.businessName || "Client website").slice(0, 100),
+    phone: String(site.phone || "").slice(0, 40),
+    siteId: published.siteId,
+    url: published.url,
+    setupFee: 399,
+    setupPaid: true,
+    monthlyRent: 299,
+    rentPaid: true,
+    status: "active",
+    nextDue: existing?.[1]?.nextDue || now + 30 * 24 * 60 * 60 * 1000,
+    createdAt: existing?.[1]?.createdAt || now,
+    updatedAt: now,
+    lastPaymentAt: existing?.[1]?.lastPaymentAt || now
+  };
+  if (existing) await update(ref(db, root + "/" + existing[0]), record);
+  else await set(push(ref(db, root)), record);
+}
 
 $("businessForm").addEventListener("invalid", () => {
   showMessage("generationMessage", "Please complete the required fields: business name, category and services/products.");
@@ -198,6 +293,7 @@ $("publishWebsite").addEventListener("click", async () => {
   try {
     const user = verifiedOwnerUser || auth.currentUser;
     if (!user || !(await checkOwner(user))) throw new Error("Please sign in again with the verified owner account.");
+    if (!$("paymentConfirmed").checked) throw new Error("Please confirm that the client approved the website and paid ₹698 (₹399 setup + ₹299 first month) before publishing.");
     const html = $("preview").srcdoc || "";
     const size = new TextEncoder().encode(html).length;
     if (size > 6 * 1024 * 1024) throw new Error("This website is over 6 MB. Reduce the number or size of photos and try again.");
@@ -226,7 +322,8 @@ $("publishWebsite").addEventListener("click", async () => {
     link.textContent = "Open live website: " + result.url;
     link.hidden = false;
     $("publishStatus").textContent = "Published";
-    showMessage("publishMessage", "Website published successfully. Your live link is ready.");
+    await savePublishedRentalClient(currentWebsite, result);
+    showMessage("publishMessage", "Website published and client rental record saved. Next monthly rent: ₹299.");
   } catch (error) {
     showMessage("publishMessage", error.message || "Could not publish the website. Please try again.");
   } finally {
