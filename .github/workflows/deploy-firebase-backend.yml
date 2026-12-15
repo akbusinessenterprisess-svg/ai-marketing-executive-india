@@ -1,0 +1,40 @@
+name: Deploy Firebase Website Builder Backend
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_AI_MARKETING_EXECUTIVE_INDIA }}
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Verify Firebase function secrets exist
+        run: |
+          gcloud secrets describe SUPER_ADMIN_BOOTSTRAP_SECRET --project=ai-marketing-executive-india >/dev/null
+          gcloud secrets describe DEMO_IDENTITY_PEPPER --project=ai-marketing-executive-india >/dev/null
+
+      - name: Install Firebase CLI and function dependencies
+        run: |
+          npm install --global firebase-tools
+          npm --prefix functions install
+
+      - name: Deploy Firebase Functions, Realtime Database and Storage rules
+        run: firebase deploy --only functions,database,storage --project ai-marketing-executive-india --non-interactive
