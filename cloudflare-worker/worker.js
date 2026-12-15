@@ -126,10 +126,6 @@ async function netlifyApi(path, token, options = {}) {
   return data;
 }
 
-function cleanText(value, max = 1200) {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
-}
-
 async function publishNetlifySite(body, env) {
   if (!env.NETLIFY_AUTH_TOKEN) {
     const error = new Error("Netlify is not connected yet. Please run the Cloudflare Worker deployment again.");
@@ -150,8 +146,7 @@ async function publishNetlifySite(body, env) {
     site = await netlifyApi("/sites/" + encodeURIComponent(requestedSiteId), env.NETLIFY_AUTH_TOKEN);
   } else {
     const base = cleanText(body.businessName, 100).toLowerCase()
-      .normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "client-website";
+      .normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "client-website";
     const candidates = [base, base + "-" + crypto.randomUUID().slice(0, 6)];
     let lastError;
     for (const name of candidates) {
