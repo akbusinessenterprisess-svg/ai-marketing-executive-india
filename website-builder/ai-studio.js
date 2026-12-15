@@ -74,7 +74,7 @@ function startRentalDashboard(user) {
 function renderRentalDashboard() {
   const entries = Object.entries(rentalRecords);
   const active = entries.filter(([, item]) => item.status !== "suspended");
-  const pending = entries.filter(([, item]) => item.rentPaid !== true);
+  const pending = entries.filter(([, item]) => item.rentPaid !== true || !item.nextDue || Number(item.nextDue) <= Date.now());
   $("clientCount").textContent = String(entries.length);
   $("monthlyTotal").textContent = "₹" + (active.length * 299).toLocaleString("en-IN");
   $("pendingCount").textContent = String(pending.length);
@@ -95,7 +95,8 @@ function renderRentalDashboard() {
     const urlCell = document.createElement("td");
     const link = document.createElement("a"); link.href = item.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Open website"; urlCell.appendChild(link);
     const setup = document.createElement("td"); setup.textContent = item.setupPaid ? "₹399 · Paid" : "₹399 · Pending"; setup.className = item.setupPaid ? "status-paid" : "status-pending";
-    const rent = document.createElement("td"); rent.textContent = item.rentPaid ? "₹299 · Paid" : "₹299 · Pending"; rent.className = item.rentPaid ? "status-paid" : "status-pending";
+    const rentIsDue = !item.nextDue || Number(item.nextDue) <= Date.now();
+    const rent = document.createElement("td"); rent.textContent = rentIsDue ? "₹299 · Due" : "₹299 · Paid"; rent.className = rentIsDue ? "status-pending" : "status-paid";
     const due = document.createElement("td"); due.textContent = item.nextDue ? new Date(item.nextDue).toLocaleDateString("en-IN") : "—";
     const action = document.createElement("td");
     const button = document.createElement("button"); button.type = "button"; button.dataset.clientId = id; button.textContent = "Record ₹299 received"; action.appendChild(button);
