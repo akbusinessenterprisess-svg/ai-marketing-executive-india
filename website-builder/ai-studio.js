@@ -136,7 +136,7 @@ $("businessForm").addEventListener("submit", async (event) => {
     }
     const socialLinks = {
       youtube: safeHttpUrl($("youtube").value.trim()),
-      youtubeVideos: $("youtubeVideos").value.split(/\\r?\\n/).map(safeHttpUrl).filter(Boolean).slice(0, 10),
+      youtubeVideos: $("youtubeVideos").value.split(/\r?\n/).map(safeHttpUrl).filter(Boolean).slice(0, 10),
       instagram: safeHttpUrl($("instagram").value.trim()),
       facebook: safeHttpUrl($("facebook").value.trim()),
       whatsapp: safeHttpUrl($("whatsapp").value.trim()),
