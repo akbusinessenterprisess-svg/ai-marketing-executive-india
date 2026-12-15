@@ -131,6 +131,9 @@ $("businessForm").addEventListener("submit", async (event) => {
     if (photoFiles.some(file => !file.type.startsWith("image/") || file.size > 5 * 1024 * 1024)) {
       throw new Error("Please use image files only, with each photo 5 MB or smaller.");
     }
+    if (photoFiles.reduce((total, file) => total + file.size, 0) > 4 * 1024 * 1024) {
+      throw new Error("For reliable publishing, keep the combined size of all photos under 4 MB.");
+    }
     const socialLinks = {
       youtube: safeHttpUrl($("youtube").value.trim()),
       youtubeVideos: $("youtubeVideos").value.split(/\\r?\\n/).map(safeHttpUrl).filter(Boolean).slice(0, 10),
@@ -182,8 +185,7 @@ function renderPreview(site) {
 
 function businessSiteKey(name) {
   const slug = String(name || "client-website").toLowerCase()
-    .normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "client-website";
+    .normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "client-website";
   return "netlify-site-" + slug;
 }
 
