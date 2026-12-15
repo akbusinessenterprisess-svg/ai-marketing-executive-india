@@ -85,7 +85,7 @@ function normalizeWebsite(value) {
   } catch {
     throw new HttpsError("invalid-argument", "Enter a valid business website.");
   }
-  const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
   if (!host || host.includes(" ") || host === "localhost") {
     throw new HttpsError("invalid-argument", "Enter a valid public business website.");
   }
