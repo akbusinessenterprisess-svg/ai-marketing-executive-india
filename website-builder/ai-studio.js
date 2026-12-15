@@ -6,6 +6,19 @@ const $ = (id) => document.getElementById(id);
 let currentWebsite = null;
 let verifiedOwnerUser = null;
 
+function readImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({ name: file.name, data: reader.result });
+    reader.onerror = () => reject(new Error("Could not read one of the selected photos."));
+    reader.readAsDataURL(file);
+  });
+}
+function safeHttpUrl(value) {
+  try { const url = new URL(value); return url.protocol === "https:" || url.protocol === "http:" ? url.href : ""; }
+  catch { return ""; }
+}
+
 function showMessage(id, message) { $(id).textContent = message; }
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
@@ -113,6 +126,25 @@ $("businessForm").addEventListener("submit", async (event) => {
       throw new Error("The AI service responded, but its website draft was incomplete. Please try again.");
     }
 
+    const photoFiles = Array.from($("businessPhotos").files || []);
+    if (photoFiles.length > 8) throw new Error("Please upload no more than 8 photos.");
+    if (photoFiles.some(file => !file.type.startsWith("image/") || file.size > 5 * 1024 * 1024)) {
+      throw new Error("Please use image files only, with each photo 5 MB or smaller.");
+    }
+    const socialLinks = {
+      youtube: safeHttpUrl($("youtube").value.trim()),
+      youtubeVideos: $("youtubeVideos").value.split("\\n").map(safeHttpUrl).filter(Boolean).slice(0, 10),
+      instagram: safeHttpUrl($("instagram").value.trim()),
+      facebook: safeHttpUrl($("facebook").value.trim()),
+      whatsapp: safeHttpUrl($("whatsapp").value.trim()),
+      linkedin: safeHttpUrl($("linkedin").value.trim()),
+      twitter: safeHttpUrl($("twitter").value.trim()),
+      tiktok: safeHttpUrl($("tiktok").value.trim()),
+      pinterest: safeHttpUrl($("pinterest").value.trim()),
+      googleBusiness: safeHttpUrl($("googleBusiness").value.trim())
+    };
+    website.photos = await Promise.all(photoFiles.map(readImage));
+    website.socialLinks = socialLinks;
     currentWebsite = website;
     renderPreview(website);
     $("previewPanel").hidden = false;
@@ -138,9 +170,13 @@ function renderPreview(site) {
   const services = site.services.slice(0, 12).map((item) =>
     '<article class="service"><h3>' + escapeHtml(item.name) + '</h3><p>' + escapeHtml(item.description) + '</p></article>'
   ).join("");
+  const photos = (site.photos || []).map(photo => '<img src="' + photo.data + '" alt="' + escapeHtml(photo.name) + '" loading="lazy">').join("");
+  const socialLabels = { youtube: "YouTube", instagram: "Instagram", facebook: "Facebook", whatsapp: "WhatsApp", linkedin: "LinkedIn", twitter: "X", tiktok: "TikTok", pinterest: "Pinterest", googleBusiness: "Google Business Profile" };
+  const links = Object.entries(site.socialLinks || {}).filter(([key, value]) => key !== "youtubeVideos" && value).map(([key, value]) => '<a href="' + escapeHtml(value) + '" target="_blank" rel="noopener noreferrer">' + socialLabels[key] + '</a>').join(" ");
+  const videoLinks = (site.socialLinks?.youtubeVideos || []).map((url, i) => '<p><a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">Watch YouTube video ' + (i + 1) + '</a></p>').join("");
   const page = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(site.seoTitle || site.businessName)}</title><meta name="description" content="${escapeHtml(site.seoDescription || "")}"><style>
-  *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#182033;line-height:1.6}.hero{padding:70px 7%;background:${primary};color:white}.hero h1{font-size:clamp(34px,6vw,60px);max-width:800px;line-height:1.1;margin:12px 0}.hero p{max-width:680px;font-size:18px}.btn{display:inline-block;background:${secondary};color:#172033;padding:12px 20px;border-radius:7px;text-decoration:none;font-weight:bold;margin-top:12px}.content{max-width:1100px;margin:auto;padding:45px 24px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}.service{padding:22px;border-radius:12px;background:#f1f4fa}.contact{background:#f1f4fa}.brand{font-weight:bold;letter-spacing:.3px}
-  </style></head><body><header class="hero"><div class="brand">${escapeHtml(site.businessName)}</div><h1>${escapeHtml(site.heroTitle || site.tagline)}</h1><p>${escapeHtml(site.heroText || site.tagline)}</p><a class="btn" href="#contact">${escapeHtml(site.ctaText || "Contact us")}</a></header><section class="content"><h2>${escapeHtml(site.aboutTitle || "About us")}</h2><p>${escapeHtml(site.aboutText || "")}</p></section><section class="content"><h2>Our services</h2><div class="cards">${services}</div></section><section id="contact" class="content contact"><h2>Get in touch</h2><p>${escapeHtml(site.contactText || "")}</p><p>${escapeHtml(site.phone || "")}</p><p>${escapeHtml(site.email || "")}</p><p>${escapeHtml(site.location || "")}</p></section></body></html>`;
+  *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#182033;line-height:1.6}.hero{padding:70px 7%;background:${primary};color:white}.hero h1{font-size:clamp(34px,6vw,60px);max-width:800px;line-height:1.1;margin:12px 0}.hero p{max-width:680px;font-size:18px}.btn{display:inline-block;background:${secondary};color:#172033;padding:12px 20px;border-radius:7px;text-decoration:none;font-weight:bold;margin-top:12px}.content{max-width:1100px;margin:auto;padding:45px 24px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}.service{padding:22px;border-radius:12px;background:#f1f4fa}.contact{background:#f1f4fa}.brand{font-weight:bold;letter-spacing:.3px}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.gallery img{width:100%;height:220px;object-fit:cover;border-radius:12px}.social a{display:inline-block;margin:6px 10px 6px 0;color:#174ea6}
+  </style></head><body><header class="hero"><div class="brand">${escapeHtml(site.businessName)}</div><h1>${escapeHtml(site.heroTitle || site.tagline)}</h1><p>${escapeHtml(site.heroText || site.tagline)}</p><a class="btn" href="#contact">${escapeHtml(site.ctaText || "Contact us")}</a></header><section class="content"><h2>${escapeHtml(site.aboutTitle || "About us")}</h2><p>${escapeHtml(site.aboutText || "")}</p></section>${photos ? '<section class="content"><h2>Our Photos</h2><div class="gallery">' + photos + '</div></section>' : ''}<section class="content"><h2>Our services</h2><div class="cards">${services}</div></section>${videoLinks ? '<section class="content"><h2>Videos</h2>' + videoLinks + '</section>' : ''}<section class="content social"><h2>Connect with us</h2>${links}</section><section id="contact" class="content contact"><h2>Get in touch</h2><p>${escapeHtml(site.contactText || "")}</p><p>${escapeHtml(site.phone || "")}</p><p>${escapeHtml(site.email || "")}</p><p>${escapeHtml(site.location || "")}</p></section></body></html>`;
   $("preview").srcdoc = page;
 }
 $("downloadWebsite").addEventListener("click", () => {
