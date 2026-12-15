@@ -73,7 +73,7 @@
           <label>What makes this business special?<textarea id="details" rows="3" maxlength="1200" placeholder="Experience, offers, strengths, target customers..."></textarea></label>
           <h3>Business photos</h3>
           <label>Upload business photos<input id="businessPhotos" type="file" accept="image/*" multiple></label>
-          <p class="muted">Choose up to 8 photos. Each photo must be 5 MB or smaller. Photos are included in the downloaded website.</p>
+          <p class="muted">Choose up to 8 photos. Each photo must be 5 MB or smaller; keep the combined photo size under 4 MB for reliable publishing.</p>
           <h3>YouTube and social media links</h3>
           <div class="fields">
             <label>YouTube channel link<input id="youtube" type="url" placeholder="https://www.youtube.com/@yourchannel"></label>
@@ -92,9 +92,12 @@
         </form>
       </div>
       <div id="previewPanel" class="panel" hidden>
-        <div class="section-head"><div><p class="eyebrow">PRIVATE DRAFT</p><h2>Website preview</h2></div><span class="draft-tag">Not published</span></div>
+        <div class="section-head"><div><p class="eyebrow">CLIENT WEBSITE</p><h2>Website preview</h2></div><span id="publishStatus" class="draft-tag">Not published</span></div>
         <iframe id="preview" title="Generated client website preview" sandbox=""></iframe>
-        <p class="muted">This is a local preview. Download the HTML file and host it manually after the customer approves and pays.</p>
+        <p class="muted">Review the draft with your client. Publish only after the client approves and payment is confirmed.</p>
+        <button id="publishWebsite" class="primary">Publish Website to Netlify</button>
+        <p id="publishMessage" class="message" aria-live="polite"></p>
+        <p><a id="publishedLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a></p>
         <button id="downloadWebsite" class="primary">Download website HTML</button>
         <button id="copyDraft" class="secondary">Copy website content as JSON</button>
       </div>
