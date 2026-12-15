@@ -133,7 +133,7 @@ $("businessForm").addEventListener("submit", async (event) => {
     }
     const socialLinks = {
       youtube: safeHttpUrl($("youtube").value.trim()),
-      youtubeVideos: $("youtubeVideos").value.split("\\n").map(safeHttpUrl).filter(Boolean).slice(0, 10),
+      youtubeVideos: $("youtubeVideos").value.split(/\\r?\\n/).map(safeHttpUrl).filter(Boolean).slice(0, 10),
       instagram: safeHttpUrl($("instagram").value.trim()),
       facebook: safeHttpUrl($("facebook").value.trim()),
       whatsapp: safeHttpUrl($("whatsapp").value.trim()),
@@ -179,6 +179,59 @@ function renderPreview(site) {
   </style></head><body><header class="hero"><div class="brand">${escapeHtml(site.businessName)}</div><h1>${escapeHtml(site.heroTitle || site.tagline)}</h1><p>${escapeHtml(site.heroText || site.tagline)}</p><a class="btn" href="#contact">${escapeHtml(site.ctaText || "Contact us")}</a></header><section class="content"><h2>${escapeHtml(site.aboutTitle || "About us")}</h2><p>${escapeHtml(site.aboutText || "")}</p></section>${photos ? '<section class="content"><h2>Our Photos</h2><div class="gallery">' + photos + '</div></section>' : ''}<section class="content"><h2>Our services</h2><div class="cards">${services}</div></section>${videoLinks ? '<section class="content"><h2>Videos</h2>' + videoLinks + '</section>' : ''}<section class="content social"><h2>Connect with us</h2>${links}</section><section id="contact" class="content contact"><h2>Get in touch</h2><p>${escapeHtml(site.contactText || "")}</p><p>${escapeHtml(site.phone || "")}</p><p>${escapeHtml(site.email || "")}</p><p>${escapeHtml(site.location || "")}</p></section></body></html>`;
   $("preview").srcdoc = page;
 }
+
+function businessSiteKey(name) {
+  const slug = String(name || "client-website").toLowerCase()
+    .normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "client-website";
+  return "netlify-site-" + slug;
+}
+
+$("publishWebsite").addEventListener("click", async () => {
+  if (!currentWebsite) return;
+  const button = $("publishWebsite");
+  button.disabled = true;
+  $("publishedLink").hidden = true;
+  showMessage("publishMessage", "Checking owner access and preparing your website...");
+  try {
+    const user = verifiedOwnerUser || auth.currentUser;
+    if (!user || !(await checkOwner(user))) throw new Error("Please sign in again with the verified owner account.");
+    const html = $("preview").srcdoc || "";
+    const size = new TextEncoder().encode(html).length;
+    if (size > 6 * 1024 * 1024) throw new Error("This website is over 6 MB. Reduce the number or size of photos and try again.");
+    let siteId = "";
+    try { siteId = localStorage.getItem(businessSiteKey(currentWebsite.businessName)) || ""; } catch {}
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + await user.getIdToken()
+      },
+      body: JSON.stringify({
+        mode: "publish",
+        businessName: currentWebsite.businessName,
+        siteId,
+        html
+      })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.url || !result.siteId) {
+      throw new Error(result.error || ("Publishing failed (HTTP " + response.status + ")."));
+    }
+    try { localStorage.setItem(businessSiteKey(currentWebsite.businessName), result.siteId); } catch {}
+    const link = $("publishedLink");
+    link.href = result.url;
+    link.textContent = "Open live website: " + result.url;
+    link.hidden = false;
+    $("publishStatus").textContent = "Published";
+    showMessage("publishMessage", "Website published successfully. Your live link is ready.");
+  } catch (error) {
+    showMessage("publishMessage", error.message || "Could not publish the website. Please try again.");
+  } finally {
+    button.disabled = false;
+  }
+});
+
 $("downloadWebsite").addEventListener("click", () => {
   if (!currentWebsite) return;
   const html = $("preview").srcdoc || "";
