@@ -43,52 +43,89 @@ $("googleLogin").addEventListener("click", async () => {
 });
 $("signOut").addEventListener("click", () => signOut(auth));
 
+$("businessForm").addEventListener("invalid", () => {
+  showMessage("generationMessage", "Please complete the required fields: business name, category and services/products.");
+}, true);
+
 $("businessForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const user = auth.currentUser;
-  if (!user || !(await checkOwner(user))) { setView(false, "Please sign in with the owner account."); return; }
-  const payload = {
-    mode: "website",
-    businessProfile: [
-      "Business: " + $("businessName").value.trim(),
-      "Category: " + $("category").value.trim(),
-      "Location: " + $("location").value.trim(),
-      "Phone/WhatsApp: " + $("phone").value.trim(),
-      "Email: " + $("businessEmail").value.trim(),
-      "Services/products: " + $("services").value.trim(),
-      "Additional details: " + $("details").value.trim(),
-      "Language: " + $("language").value
-    ].join("\n"),
-    message: "Generate a complete responsive small-business website content object in " + $("language").value + ". Return JSON only with keys: businessName, tagline, heroTitle, heroText, aboutTitle, aboutText, services (array of objects with name and description), primaryColor, secondaryColor, ctaText, contactText, phone, email, location, seoTitle, seoDescription. Do not include HTML, scripts, markdown, or invented contact details. Use empty strings when details are missing."
-  };
-  $("generate").disabled = true;
-  showMessage("generationMessage", "Generating the website draft...");
+  const button = $("generate");
+  button.disabled = true;
+  showMessage("generationMessage", "Checking owner access...");
+
   try {
-    const response = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + await user.getIdToken() },
-      body: JSON.stringify(payload)
-    });
+    const user = auth.currentUser;
+    if (!user) {
+      throw new Error("Your owner session has expired. Please sign in again.");
+    }
+
+    const isOwner = await checkOwner(user);
+    if (!isOwner) {
+      await signOut(auth);
+      setView(false, "Please sign in with the verified owner account.");
+      throw new Error("Owner verification failed. Please sign in again with the verified owner email.");
+    }
+
+    const payload = {
+      mode: "website",
+      businessProfile: [
+        "Business: " + $("businessName").value.trim(),
+        "Category: " + $("category").value.trim(),
+        "Location: " + $("location").value.trim(),
+        "Phone/WhatsApp: " + $("phone").value.trim(),
+        "Email: " + $("businessEmail").value.trim(),
+        "Services/products: " + $("services").value.trim(),
+        "Additional details: " + $("details").value.trim(),
+        "Language: " + $("language").value
+      ].join("\n"),
+      message: "Generate a complete responsive small-business website content object in " + $("language").value + ". Return JSON only with keys: businessName, tagline, heroTitle, heroText, aboutTitle, aboutText, services (array of objects with name and description), primaryColor, secondaryColor, ctaText, contactText, phone, email, location, seoTitle, seoDescription. Do not include HTML, scripts, markdown, or invented contact details. Use empty strings when details are missing."
+    };
+
+    showMessage("generationMessage", "Connecting to the AI service. Please wait...");
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 65000);
+
+    let response;
+    try {
+      response = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + await user.getIdToken()
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(result.error || ("AI service returned HTTP " + response.status));
+      throw new Error(result.error || ("AI service returned HTTP " + response.status + ". Please try again."));
     }
-    let website = result.website || result.data || null;
-    if (!website && typeof result.reply === "string") {
-      const cleaned = result.reply.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
-      website = JSON.parse(cleaned);
+
+    const website = result.website || result.data || null;
+    if (!website || typeof website !== "object" || !Array.isArray(website.services) || website.services.length < 3) {
+      throw new Error("The AI service responded, but its website draft was incomplete. Please try again.");
     }
-    if (!website || typeof website !== "object" || !Array.isArray(website.services)) {
-      throw new Error("The AI service did not return the expected website JSON. The Worker website mode may not be installed yet.");
-    }
+
     currentWebsite = website;
     renderPreview(website);
     $("previewPanel").hidden = false;
-    showMessage("generationMessage", "Draft generated. Review it below; nothing has been published.");
+    showMessage("generationMessage", "Website draft generated successfully. Review the preview below.");
     $("previewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (error) {
-    showMessage("generationMessage", error.message || "Could not generate the draft.");
-  } finally { $("generate").disabled = false; }
+    console.error("Website generation failed:", error);
+    const message = error.name === "AbortError"
+      ? "The AI service took too long to respond. Please try again."
+      : error instanceof TypeError
+      ? "Could not connect to the AI service. Check your internet connection and try again."
+      : (error.message || "Could not generate the website draft.");
+    showMessage("generationMessage", message);
+  } finally {
+    button.disabled = false;
+  }
 });
 
 
