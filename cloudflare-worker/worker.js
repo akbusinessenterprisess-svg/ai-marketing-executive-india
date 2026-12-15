@@ -74,7 +74,7 @@ function decodeBase64Url(value) {
 
 async function verifyPlatformOwner(request) {
   const header = request.headers.get("Authorization") || "";
-  const match = header.match(/^Bearer\\s+([^\\s]+)$/i);
+  const match = header.match(/^Bearer\s+([^\s]+)$/i);
   if (!match) return false;
   try {
     const parts = match[1].split(".");
