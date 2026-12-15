@@ -12,11 +12,11 @@
     <section class="intro">
       <p class="eyebrow">AI WEBSITE STUDIO</p>
       <h1>Create a client website in minutes.</h1>
-      <p>Enter the client's business details, generate a first draft, review it, then create a private customer approval link.</p>
+      <p>Enter the client's business details, generate a draft, preview it and download the website file. Hosting and payment activation remain manual for now.</p>
     </section>
     <section id="authPanel" class="panel">
       <h2>Owner sign in</h2>
-      <p class="muted">This workspace is restricted to your Firebase Super Admin account.</p>
+      <p class="muted">Sign in with the verified owner email address.</p>
       <form id="loginForm">
         <label>Email<input id="email" type="email" autocomplete="username" required></label>
         <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
@@ -46,12 +46,10 @@
       <div id="previewPanel" class="panel" hidden>
         <div class="section-head"><div><p class="eyebrow">PRIVATE DRAFT</p><h2>Website preview</h2></div><span class="draft-tag">Not published</span></div>
         <iframe id="preview" title="Generated client website preview" sandbox=""></iframe>
-        <p class="muted">This preview is private until you create a secure customer approval link. Approval does not publish the website.</p>
+        <p class="muted">This is a local preview. Download the HTML file and host it manually after the customer approves and pays.</p>
+        <button id="downloadWebsite" class="primary">Download website HTML</button>
         <button id="copyDraft" class="secondary">Copy website content as JSON</button>
-        <button id="createClientDemo" class="primary">Create customer approval link</button>
-        <div id="demoLinkPanel" hidden><label>Share this private demo link<input id="demoLink" readonly></label><button id="copyDemoLink" class="secondary">Copy demo link</button></div>
       </div>
-      <div class="panel"><div class="section-head"><h2>Customer demo approvals</h2><button id="refreshDemos" class="secondary small">Refresh</button></div><div id="demoList" class="muted">Loading demos…</div></div>
     </section>
     <footer>Customer approval is followed by manual payment confirmation and website activation. Publishing requires an active rental.</footer>
   </main>
