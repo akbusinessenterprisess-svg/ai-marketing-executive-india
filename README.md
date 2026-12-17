@@ -59,3 +59,12 @@ The platform preview is a UI shell only. Live WhatsApp requires approved Meta/BS
 ## Website Builder module
 
 A separate customer mini-website editor is available at `website-builder/`. It supports customer sign-in, one website draft per account, business profile and service editing, logo/cover image uploads, public website rendering and subscription-gated publishing. See `website-builder/README.md` and `website-builder/ADMIN_SETUP.md` for Firebase rules, storage setup and admin deployment requirements. The ₹499 monthly starter plan is a proposed price; manual payment confirmation and secure admin activation are required before publishing.
+
+
+## AI Call Assistant Platform (MVP in progress)
+
+- Open the multi-client dashboard at `voice-platform/`.
+- Each existing business workspace can store a separate AI receptionist profile.
+- The dashboard includes a local sample conversation preview.
+- This is not yet connected to live telephone calls. Provider selection, secure call webhooks, call records, appointments and billing remain launch stages.
+- Architecture and safety requirements: `docs/VOICE_CALL_PLATFORM_ARCHITECTURE.md`.
