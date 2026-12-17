@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Call Assistant | Digital Business AI Technologies</title>
+<meta name="description" content="Set up a multilingual AI phone receptionist for your business. Manage business knowledge, booking rules and test conversations.">
+<style>
+:root{--ink:#172033;--muted:#64748b;--line:#e2e8f0;--paper:#f7f9fc;--blue:#2357d8;--green:#087443;--gold:#d6a84f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}header{background:#101827;color:#fff;padding:18px max(20px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}header a{color:#f5d78c;text-decoration:none;font-weight:700}header small{display:block;color:#cbd5e1;font-weight:400}main{max-width:1120px;margin:30px auto;padding:0 18px}.hero{background:linear-gradient(120deg,#152238,#263c5c);color:white;border-radius:20px;padding:28px;margin-bottom:20px}.eyebrow{color:#f5d78c;font-size:12px;letter-spacing:.14em;font-weight:800}.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:8px 0}.hero p{color:#d8e1ee;max-width:760px;margin-bottom:0}.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 6px 22px #17203308}.card h2{font-size:19px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}.field{display:grid;gap:5px;margin:12px 0}.field label{font-weight:700;font-size:13px}.field input,.field textarea,.field select,select{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:82px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:800;font:inherit;cursor:pointer}.btn.secondary{background:#eef2ff;color:#243b75;border:1px solid #dbe4ff}.btn:disabled{opacity:.5;cursor:not-allowed}.status{font-size:13px;color:var(--muted);min-height:20px}.status.error{color:#b42318}.pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#fff4d8;color:#805400;font-size:11px;font-weight:800}.locked{padding:18px;border:1px dashed #cbd5e1;border-radius:12px;color:var(--muted)}.sim{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:100px}.bubble{padding:10px 12px;border-radius:12px;margin:8px 0;max-width:95%;white-space:pre-wrap}.bot{background:#eaf0ff}.caller{background:#e7f6ee;margin-left:auto}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.note{font-size:12px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr}header{padding:16px 18px}}
+</style>
+</head>
+<body>
+<header><div><strong>DIGITAL BUSINESS AI TECHNOLOGIES</strong><small>Your Business. Powered by AI.</small></div><a href="../">← Main platform</a></header>
+<main>
+<section class="hero"><div class="eyebrow">MULTI-CLIENT VOICE ASSISTANT PLATFORM</div><h1>Give every business its own AI receptionist.</h1><p>Configure a separate assistant for each client, teach it about their business, collect booking requests and prepare for multilingual phone integration.</p></section>
+<section class="card" id="accountCard">
+<h2>Business account</h2><p class="sub">Sign in with your existing Digital Business AI account, then choose a business workspace.</p>
+<div id="signedOut"><div class="row"><div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="Your account email"></div><div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password"></div></div><button class="btn" id="signIn">Sign in</button></div>
+<div id="signedIn" hidden><div class="row"><div class="field"><label>Signed in as</label><input id="userEmail" disabled></div><div class="field"><label for="workspace">Business workspace</label><select id="workspace"><option value="">Loading workspaces…</option></select></div></div><div class="actions"><button class="btn secondary" id="signOut">Sign out</button></div></div>
+<p id="accountStatus" class="status" role="status">Sign in to load your business workspaces.</p>
+</section>
+<div class="grid">
+<section class="card">
+<h2>Assistant knowledge and rules</h2><p class="sub">These settings are saved separately inside the selected business workspace.</p>
+<div id="editorLocked" class="locked">Sign in and select a workspace to configure its AI receptionist.</div>
+<form id="assistantForm" hidden>
+<div class="field"><label for="businessName">Business / professional name</label><input id="businessName" maxlength="100" required placeholder="e.g. Amol Kamble Music Services"></div>
+<div class="row"><div class="field"><label for="industry">Business category</label><select id="industry"><option>Professional services</option><option>Healthcare clinic</option><option>Restaurant / hotel</option><option>Retail / shop</option><option>Education / coaching</option><option>Real estate</option><option>Beauty / wellness</option><option>Music / events / artist</option><option>Travel / tourism</option><option>Other</option></select></div><div class="field"><label for="language">Primary language</label><select id="language"><option value="auto">Detect caller language</option><option>English</option><option>Hindi</option><option>Marathi</option><option>Assamese</option><option>Bengali</option><option>Bodo</option><option>Dogri</option><option>Gujarati</option><option>Kannada</option><option>Kashmiri</option><option>Konkani</option><option>Maithili</option><option>Malayalam</option><option>Manipuri</option><option>Meitei</option><option>Nepali</option><option>Odia</option><option>Punjabi</option><option>Sanskrit</option><option>Santali</option><option>Sindhi</option><option>Tamil</option><option>Telugu</option><option>Urdu</option></select></div></div>
+<div class="field"><label for="services">Services / products</label><textarea id="services" maxlength="4000" placeholder="List services, products and what customers can ask about." required></textarea></div>
+<div class="field"><label for="pricing">Prices and quotation rules</label><textarea id="pricing" maxlength="2000" placeholder="Enter confirmed prices, or say that the assistant must ask you for a quote."></textarea></div>
+<div class="row"><div class="field"><label for="hours">Working hours</label><input id="hours" maxlength="200" placeholder="e.g. Mon–Sat, 10am–7pm"></div><div class="field"><label for="timezone">Time zone</label><select id="timezone"><option value="Asia/Kolkata">India (IST)</option><option value="Asia/Dubai">UAE</option><option value="Europe/London">United Kingdom</option><option value="America/New_York">US Eastern</option><option value="UTC">UTC</option></select></div></div>
+<div class="field"><label for="bookingRules">Booking and appointment rules</label><textarea id="bookingRules" maxlength="2500" placeholder="What details should the assistant collect? When must it ask you to confirm availability?"></textarea></div>
+<div class="field"><label for="faq">Frequently asked questions and answers</label><textarea id="faq" maxlength="5000" placeholder="One question and answer per line. Add only verified information."></textarea></div>
+<div class="field"><label for="greeting">Opening greeting</label><textarea id="greeting" maxlength="500" placeholder="Namaste! Thank you for calling. I am the AI assistant..."></textarea></div>
+<div class="field"><label for="notifyPhone">Owner notification number (optional)</label><input id="notifyPhone" type="tel" maxlength="20" placeholder="+91..."></div>
+<div class="actions"><button class="btn" id="saveProfile" type="submit">Save assistant profile</button><button class="btn secondary" id="resetProfile" type="button">Reset form</button></div>
+<p id="saveStatus" class="status" role="status"></p>
+</form>
+</section>
+<aside>
+<section class="card"><h2>Test the assistant</h2><p class="sub">Try a sample conversation using the saved profile. This is a local preview, not a real phone call or live AI connection.</p>
+<div class="field"><label for="callerQuestion">Sample caller question</label><select id="callerQuestion"><option value="services">What services do you provide?</option><option value="price">What are your prices?</option><option value="hours">What are your working hours?</option><option value="booking">I want to book an appointment.</option><option value="language">Can you speak my language?</option></select></div>
+<div class="sim" id="conversation" aria-live="polite"><div class="note">Your test conversation will appear here.</div></div>
+<button class="btn" id="runTest" type="button" disabled>Test sample conversation</button>
+</section>
+<section class="card"><h2>Telephone connection</h2><p class="sub">Live incoming calls are not connected yet.</p><div class="pill">PROVIDER NOT CONNECTED</div><p>Next integration: connect an Indian business number, call routing, speech recognition, multilingual voice responses and a secure call webhook.</p><p class="note">No calls will be placed or charged from this preview. A telephone provider and usage budget must be approved before activation.</p></section>
+<section class="card"><h2>Launch checklist</h2><ul><li>Business profile saved per workspace</li><li>Test conversation preview</li><li>Provider and number selection</li><li>Secure incoming-call webhook</li><li>Appointment and call-summary storage</li><li>Client usage limits and billing</li></ul></section>
+</aside>
+</div>
+</main>
+<footer>Digital Business AI Technologies · Your Business. Powered by AI. · AI receptionist must identify itself as an AI assistant.</footer>
+<script type="module" src="./app.js"></script>
+</body></html>
